@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#18181B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Time Saver F&B">
+  <title>Time Saver F&B Control — Restoran Egasining Moliyaviy Qo'riqchisi</title>
+  
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%2318181B'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia, serif' font-size='84' font-weight='bold' fill='%23FBF9F5'%3ETS%3C/text%3E%3Ccircle cx='140' cy='52' r='12' fill='%2310B981'/%3E%3C/svg%3E">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            charcoal: {
+              800: '#27272A',
+              900: '#18181B',
+              950: '#09090B',
+            },
+            emerald: {
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+            },
+            crimson: {
+              500: '#F43F5E',
+              600: '#E11D48',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+    body {
+      background-color: #F8F6F0;
+      color: #18181B;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-top: var(--sat);
+      padding-bottom: var(--sab);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #D4D4D8;
+      border-radius: 9999px;
+    }
+    input[type=range] {
+      accent-color: #18181B;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row antialiased select-none md:select-auto">
+
+  <!-- ==================== DESKTOP SIDEBAR ==================== -->
+  <aside id="sidebar" class="hidden md:flex flex-col w-64 bg-charcoal-900 text-zinc-300 border-r border-zinc-800 shrink-0 sticky top-0 h-screen z-30">
+    <!-- Brand Header -->
+    <div class="p-5 border-b border-zinc-800/80 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center font-serif text-white font-bold text-lg shadow-sm">
+          TS
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-wide text-white uppercase font-sans" data-i18n="brandTitle">F&amp;B Qo'riqchi</h1>
+          <p class="text-[11px] text-zinc-400">Profit &amp; Leak Shield v3.5</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" data-i18n="liveBadge">
+        Himoyada
+      </span>
+    </div>
+
+    <!-- Active Outlet Selector -->
+    <div class="px-4 py-3 border-b border-zinc-800/60 bg-zinc-950/40">
+      <label class="text-[10px] uppercase tracking-wider text-zinc-400 font-medium block mb-1" data-i18n="activeOutletLabel">Faol filial</label>
+      <select id="outletSelectDesktop" class="w-full bg-zinc-800/90 text-zinc-200 border border-zinc-700/80 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:border-zinc-500 cursor-pointer">
+        <option value="hotel" data-i18n="outletHotel">Grand Heritage — Mehmonxona restorani</option>
+        <option value="rooftop" data-i18n="outletRooftop">Skyline — Ruftop bar &amp; launj</option>
+        <option value="bistro" data-i18n="outletBistro">L’Atelier — Bistro &amp; qahvaxona</option>
+      </select>
+    </div>
+
+    <!-- Clean 5-Module Navigation Menu -->
+    <nav class="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto custom-scroll text-xs">
+      <!-- 1. Overview -->
+      <button onclick="navigate('overview')" id="nav-btn-overview" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left font-medium transition-all bg-zinc-800 text-white shadow-sm">
+        <i data-lucide="layout-dashboard" class="w-4 h-4 text-emerald-400"></i>
+        <span data-i18n="navOverview">Umumiy ko'rinish</span>
+      </button>
+
+      <!-- 2. Daily Shift & Leak Radar -->
+      <button onclick="navigate('daily-entry')" id="nav-btn-daily-entry" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left font-medium transition-all text-zinc-400 hover:text-white hover:bg-zinc-800/60">
+        <div class="flex items-center space-x-3">
+          <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400"></i>
+          <span data-i18n="navDaily">Smena &amp; Isrof radari</span>
+        </div>
+        <span class="text-[10px] bg-rose-500/20 text-rose-400 px-1.5 py-0.5 rounded border border-rose-500/30" data-i18n="alertBadge">Radar</span>
+      </button>
+
+      <!-- 3. Smart Pricing & Margin Protector -->
+      <button onclick="navigate('smart-pricing')" id="nav-btn-smart-pricing" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left font-medium transition-all text-zinc-400 hover:text-white hover:bg-zinc-800/60">
+        <div class="flex items-center space-x-3">
+          <i data-lucide="calculator" class="w-4 h-4 text-emerald-400"></i>
+          <span data-i18n="navSmartPricing">Aqlli narxlash &amp; Himoya</span>
+        </div>
+        <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/30" data-i18n="newBadge">Jonli</span>
+      </button>
+
+      <!-- 4. Reports & P&L -->
+      <button onclick="navigate('reports')" id="nav-btn-reports" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left font-medium transition-all text-zinc-400 hover:text-white hover:bg-zinc-800/60">
+        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+        <span data-i18n="navReports">Moliyaviy hisobot (P&amp;L)</span>
+      </button>
+
+      <!-- 5. Settings -->
+      <button onclick="navigate('settings')" id="nav-btn-settings" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left font-medium transition-all text-zinc-400 hover:text-white hover:bg-zinc-800/60">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+        <span data-i18n="navSettings">Sozlamalar</span>
+      </button>
+    </nav>
+
+    <!-- User / Operator Card -->
+    <div class="p-3 border-t border-zinc-800 bg-zinc-950/60 flex items-center justify-between">
+      <div class="flex items-center space-x-2.5">
+        <div class="w-7 h-7 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center text-[11px] font-semibold text-zinc-300">
+          OW
+        </div>
+        <div>
+          <p class="text-xs font-medium text-white truncate max-w-[130px]" data-i18n="roleTitle">Restoran Egasi</p>
+          <p class="text-[10px] text-zinc-500" data-i18n="roleSub">Moliyaviy nazorat</p>
+        </div>
+      </div>
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+  <main class="flex-1 flex flex-col min-w-0 pb-20 md:pb-8">
+    
+    <!-- Top Global Header -->
+    <header class="no-print bg-white/90 backdrop-blur-md border-b border-zinc-200 sticky top-0 z-20 px-4 md:px-8 py-3 flex items-center justify-between gap-3 shadow-2xs">
+      <div class="flex items-center space-x-3">
+        <!-- Mobile Logo Icon -->
+        <div class="md:hidden w-8 h-8 rounded-lg bg-charcoal-900 flex items-center justify-center text-white font-serif font-bold text-sm">
+          TS
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span id="headerCurrentOutlet" class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Grand Heritage</span>
+            <span class="text-zinc-300">·</span>
+            <span id="headerDate" class="text-xs text-zinc-400 font-mono" data-i18n="dateToday">Bugun</span>
+          </div>
+          <h2 id="headerTitle" class="text-base md:text-lg font-serif font-semibold text-charcoal-900 leading-tight">Umumiy ko'rinish</h2>
+        </div>
+      </div>
+
+      <!-- Right Header Actions & Language Switcher -->
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <!-- ONLY in Top-Right Header: 3-Language Switcher -->
+        <div class="flex items-center bg-zinc-100 p-0.5 rounded-lg border border-zinc-300 text-xs font-semibold">
+          <button onclick="setLanguage('uz')" id="lang-btn-uz" class="px-2.5 py-1 rounded-md text-[11px] transition bg-charcoal-900 text-white shadow-xs">
+            O'ZB
+          </button>
+          <button onclick="setLanguage('ru')" id="lang-btn-ru" class="px-2.5 py-1 rounded-md text-[11px] transition text-zinc-600 hover:text-zinc-900">
+            РУС
+          </button>
+          <button onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1 rounded-md text-[11px] transition text-zinc-600 hover:text-zinc-900">
+            ENG
+          </button>
+        </div>
+
+        <!-- 5-Second Waste Logger Quick Action -->
+        <button onclick="openWasteModal()" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center space-x-1.5 transition">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-600"></i>
+          <span class="hidden sm:inline" data-i18n="quickWasteBtn">+ Isrof yozish</span>
+        </button>
+
+        <!-- Record Shift Dish Action -->
+        <button onclick="openRecordModal()" class="px-3.5 py-1.5 rounded-lg bg-charcoal-900 hover:bg-charcoal-800 text-white text-xs font-semibold flex items-center space-x-1.5 shadow-sm transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span data-i18n="recordShiftBtn">+ Smena yozish</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT VIEWS CONTAINER -->
+    <div class="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- ================================================================ -->
+      <!-- VIEW 1: OVERVIEW DASHBOARD -->
+      <!-- ================================================================ -->
+      <section id="view-overview" class="space-y-6">
+        
+        <!-- KILLER FEATURE 1: DYNAMIC PRICE SPIKE & MARGIN LEAK ALERT (POS larda yo'q!) -->
+        <div id="priceSpikeAlertBanner" class="bg-amber-50 border-2 border-amber-300/80 rounded-2xl p-4 md:p-5 text-amber-950 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div class="flex items-start space-x-3.5">
+            <div class="w-10 h-10 rounded-xl bg-amber-200/80 flex items-center justify-center shrink-0 text-amber-800 mt-0.5">
+              <i data-lucide="trending-up" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-200 text-amber-900" data-i18n="spikeBadge">
+                  ⚠️ Narx O'sishi Xavfi
+                </span>
+                <span class="text-xs text-amber-700 font-mono" data-i18n="spikeVendor">Yetkazib beruvchi: Sysco Wagyu</span>
+              </div>
+              <h4 class="font-serif font-bold text-base md:text-lg text-amber-950 mt-1" data-i18n="spikeTitle">
+                Go'sht narxi $18.00/kg dan $22.50/kg ga oshdi (+25%)!
+              </h4>
+              <p class="text-xs text-amber-800/90 mt-0.5 max-w-2xl leading-relaxed" data-i18n="spikeDesc">
+                Natijada <strong>Wagyu Beef Burger Deluxe</strong> taomingizning food cost'i 23.9% dan <strong>30.2% ga ko'tarilib ketdi</strong>. Har bir sotilgan burgerdan <strong>-$1.25 sof foyda yo'qotyapsiz!</strong>
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2 shrink-0 self-end md:self-center">
+            <button onclick="applyRecommendedPriceFix()" id="spikeFixBtn" class="px-3.5 py-2 bg-charcoal-900 hover:bg-charcoal-800 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center space-x-1.5">
+              <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span data-i18n="spikeFixBtn">Narxni $20 dan $22.50 ga yangilash</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KILLER FEATURE 2: TRUE POCKET CASH VS KASSA ILLUSION CARD -->
+        <div class="bg-white rounded-2xl p-5 md:p-6 border border-zinc-200/90 shadow-sm relative overflow-hidden">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-1">
+              <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block" data-i18n="trueProfitTitle">
+                RESTORTAN EGASINING CHO'NTAGIDAGI HAQIQIY TOZA PUL
+              </span>
+              <h3 class="text-2xl md:text-3xl font-serif font-bold text-charcoal-900">
+                <span data-i18n="netResultLabel">Sof Qolgan Naqd Foyda:</span> <span class="text-emerald-600" id="heroNetProfit">+$1,853.00</span>
+              </h3>
+              <p class="text-xs md:text-sm text-zinc-500 max-w-xl" data-i18n="trueProfitDesc">
+                Kassadagi tushum — bu sizning pulingiz emas. Faqat mahsulot tannarxi va oshxona chiqindilari chiqarib tashlangandagina haqiqiy foyda ko'rinadi.
+              </p>
+            </div>
+
+            <!-- Visual Real-World Cash Flow Equation -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200 text-xs font-mono shrink-0">
+              <div class="bg-white p-2.5 rounded-lg border border-zinc-200/80">
+                <span class="text-[10px] text-zinc-400 block uppercase" data-i18n="flowRev">1. Kassa tushumi</span>
+                <span class="text-sm font-bold text-zinc-900" id="flowRevVal">$2,500.00</span>
+              </div>
+              <div class="bg-white p-2.5 rounded-lg border border-zinc-200/80">
+                <span class="text-[10px] text-zinc-400 block uppercase" data-i18n="flowCogs">2. Mahsulot sarfi</span>
+                <span class="text-sm font-bold text-crimson-600" id="flowCogsVal">-$580.00</span>
+              </div>
+              <div class="bg-white p-2.5 rounded-lg border border-zinc-200/80">
+                <span class="text-[10px] text-zinc-400 block uppercase" data-i18n="flowWaste">3. Isrof / Chiqindi</span>
+                <span class="text-sm font-bold text-amber-600" id="flowWasteVal">-$67.00</span>
+              </div>
+              <div class="bg-emerald-50 p-2.5 rounded-lg border border-emerald-200">
+                <span class="text-[10px] text-emerald-800 block uppercase font-bold" data-i18n="flowNet">4. Toza Naqd Pul</span>
+                <span class="text-sm font-bold text-emerald-600" id="flowNetVal">+$1,853.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Top Executive KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+          <!-- Gross Revenue -->
+          <div class="bg-white p-4 rounded-xl border border-zinc-200 shadow-2xs">
+            <div class="flex items-center justify-between text-zinc-400 mb-2">
+              <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wide" data-i18n="kpiRevenue">Kassa tushumi</span>
+              <i data-lucide="circle-dollar-sign" class="w-4 h-4 text-zinc-400"></i>
+            </div>
+            <div class="text-xl md:text-2xl font-serif font-bold text-charcoal-900" id="kpiRevVal">$2,500.00</div>
+            <p class="text-[11px] text-zinc-500 mt-1" data-i18n="kpiRevenueSub">178 ta porsiya sotildi</p>
+          </div>
+
+          <!-- Incoming Stock Spend -->
+          <div class="bg-white p-4 rounded-xl border border-zinc-200 shadow-2xs">
+            <div class="flex items-center justify-between text-zinc-400 mb-2">
+              <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wide" data-i18n="kpiSpend">Xarid xarajati</span>
+              <i data-lucide="truck" class="w-4 h-4 text-zinc-400"></i>
+            </div>
+            <div class="text-xl md:text-2xl font-serif font-bold text-charcoal-900">$728.00</div>
+            <p class="text-[11px] text-zinc-500 mt-1" data-i18n="kpiSpendSub">3 ta yuk xati qabul qilindi</p>
+          </div>
+
+          <!-- Food Cost % -->
+          <div class="bg-white p-4 rounded-xl border border-zinc-200 shadow-2xs">
+            <div class="flex items-center justify-between text-zinc-400 mb-2">
+              <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wide" data-i18n="kpiFoodCost">Food Cost %</span>
+              <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-600"></i>
+            </div>
+            <div class="flex items-baseline space-x-2">
+              <span class="text-xl md:text-2xl font-serif font-bold text-emerald-600" id="kpiFCVal">23.2%</span>
+              <span class="text-[11px] text-zinc-500"><span data-i18n="kpiTarget">Me'yor:</span> 24.5%</span>
+            </div>
+            <p class="text-[11px] text-emerald-600 font-medium mt-1" data-i18n="kpiHealthyNotice">✓ Foydali me'yor ichida</p>
+          </div>
+
+          <!-- Waste & Loss -->
+          <div class="bg-white p-4 rounded-xl border border-zinc-200 shadow-2xs">
+            <div class="flex items-center justify-between text-zinc-400 mb-2">
+              <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wide" data-i18n="kpiWaste">Chiqindi va isrof</span>
+              <i data-lucide="trash-2" class="w-4 h-4 text-amber-500"></i>
+            </div>
+            <div class="flex items-baseline space-x-2">
+              <span class="text-xl md:text-2xl font-serif font-bold text-charcoal-900" id="kpiWastePortions">24 porsiya</span>
+              <span class="text-xs text-crimson-600 font-mono font-bold" id="kpiWasteDollars">-$67.00</span>
+            </div>
+            <p class="text-[11px] text-zinc-500 mt-1" data-i18n="kpiWasteSub">Tushumning 2.68% qismi</p>
+          </div>
+        </div>
+
+        <!-- Live Menu Item Economics Table -->
+        <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+          <div class="p-4 md:p-5 border-b border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h4 class="font-serif font-bold text-base md:text-lg text-charcoal-900" data-i18n="menuTableTitle">Jonli taomlar marjasi &amp; Tannarx nazorati</h4>
+              <p class="text-xs text-zinc-500" data-i18n="menuTableSub">Qaysi taom qancha sof foyda keltirayotgani va uning haqiqiy tannarxi.</p>
+            </div>
+            <!-- Search Filter -->
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-2.5 text-zinc-400"></i>
+              <input type="text" id="menuSearchInput" onkeyup="filterMenuTable()" placeholder="Taom yoki toifani qidirish..." data-i18n-ph="searchPlaceholder" class="w-full pl-8 pr-3 py-1.5 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-400">
+            </div>
+          </div>
+
+          <!-- Responsive Table Container -->
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left text-xs" id="menuItemsTable">
+              <thead class="bg-zinc-50/80 text-zinc-500 uppercase tracking-wider text-[10px] border-b border-zinc-200 font-medium">
+                <tr>
+                  <th class="py-3 px-4" data-i18n="colItemCategory">Taom va toifa</th>
+                  <th class="py-3 px-3 text-right" data-i18n="colSold">Sotildi</th>
+                  <th class="py-3 px-3 text-right" data-i18n="colSellingPrice">Sotish narxi</th>
+                  <th class="py-3 px-3 text-right" data-i18n="colPortionCost">Tannarx</th>
+                  <th class="py-3 px-3 text-right" data-i18n="colWaste">Chiqindi</th>
+                  <th class="py-3 px-3 text-right" data-i18n="colGrossRev">Tushum</th>
+                  <th class="py-3 px-3 text-right" data-i18n="colFoodCostPct">Food Cost %</th>
+                  <th class="py-3 px-3 text-right" data-i18n="colGrossMargin">Marja %</th>
+                  <th class="py-3 px-4 text-center" data-i18n="colRecipeSpec">Retsept spec</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-200/80 font-normal text-zinc-700" id="menuTableBody">
+                <!-- Injected via JavaScript from active state -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 2: DAILY SHIFT & LEAK RADAR (SMENA & ISROF RADARI) -->
+      <!-- ================================================================ -->
+      <section id="view-daily-entry" class="hidden space-y-6">
+        
+        <!-- Header Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-zinc-200">
+          <div>
+            <h3 class="font-serif font-bold text-lg text-charcoal-900" data-i18n="shiftAccountingTitle">Har smenadagi Isrof &amp; Kamomad Radari</h3>
+            <p class="text-xs text-zinc-500" data-i18n="shiftAccountingSub">Oy oxirini kutmang! Har kuni ertalabki va kechqurungi qoldiq solishtirilib, kamomad o'sha kuniyoq aniqlanadi.</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button onclick="openWasteModal()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-semibold flex items-center space-x-1.5 border border-rose-200">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-600"></i>
+              <span data-i18n="quickWasteBtn">+ Isrof yozish</span>
+            </button>
+            <button onclick="addMockInvoice()" class="px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded-lg text-xs font-medium flex items-center space-x-1.5 border border-zinc-300">
+              <i data-lucide="file-plus-2" class="w-3.5 h-3.5 text-zinc-600"></i>
+              <span data-i18n="logInvoiceBtn">+ Yangi yuk xati</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Shift Stock Tracking (Have / Used / Left Accounting) -->
+        <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-zinc-200 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-amber-500"></i>
+              <h4 class="font-serif font-bold text-sm md:text-base text-charcoal-900" data-i18n="ledgerTitle">Smenadagi go'sht va xomashyo harakati (Kamomad detektori)</h4>
+            </div>
+            <span class="text-xs text-zinc-500 font-mono" data-i18n="ledgerFormula">Ertalab bor edi + Kirim − Sotildi = Qolishi kerak</span>
+          </div>
+
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-zinc-50 text-zinc-500 uppercase tracking-wider text-[10px] border-b border-zinc-200 font-medium">
+                <tr>
+                  <th class="py-3 px-4" data-i18n="colRawItem">Xomashyo</th>
+                  <th class="py-3 px-3 text-right" data-i18n="colOpening">1. Ertalab bor edi</th>
+                  <th class="py-3 px-3 text-right" data-i18n="colReceived">2. Kirim (Xarid)</th>
+                  <th class="py-3 px-3 text-right" data-i18n="colUsed">3. Kassada sotildi</th>
+                  <th class="py-3 px-3 text-right" data-i18n="colActualCount">4. Haqiqiy qoldi</th>
+                  <th class="py-3 px-3 text-right" data-i18n="colExpected">Qolishi kerak edi</th>
+                  <th class="py-3 px-4 text-right" data-i18n="colVariance">Radar Xulosasi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-200 font-mono text-zinc-800" id="stockLedgerBody">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Today's Supplier Invoices -->
+        <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-zinc-200 flex items-center justify-between">
+            <div>
+              <h4 class="font-serif font-bold text-sm md:text-base text-charcoal-900" data-i18n="invoicesTitle">Bugungi qabul qilingan yuk xatlari (Yetkazib beruvchilar)</h4>
+              <p class="text-xs text-zinc-500" data-i18n="invoicesSub">Ushbu yuk xatlaridagi narxlar taomlarning retsept tannarxini avtomatik yangilaydi.</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-zinc-50 text-zinc-500 uppercase tracking-wider text-[10px] border-b border-zinc-200">
+                <tr>
+                  <th class="py-3 px-4" data-i18n="colSupplier">Yetkazib beruvchi</th>
+                  <th class="py-3 px-3" data-i18n="colInvoiceNo">Yuk xati raqami</th>
+                  <th class="py-3 px-3" data-i18n="colCategory">Kategoriya</th>
+                  <th class="py-3 px-3" data-i18n="colItemsSummary">Mahsulotlar mazmuni</th>
+                  <th class="py-3 px-3 text-right" data-i18n="colTotalSpend">Jami summa ($)</th>
+                  <th class="py-3 px-4 text-center" data-i18n="colStatus">Holati</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-200 text-zinc-700" id="invoiceTableBody">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 3: SMART PRICING ASSISTANT & MARGIN PROTECTOR -->
+      <!-- ================================================================ -->
+      <section id="view-smart-pricing" class="hidden space-y-6">
+        
+        <div class="bg-white rounded-2xl p-5 md:p-6 border border-zinc-200 shadow-sm">
+          <div class="flex items-center space-x-2 text-emerald-600 mb-1">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span class="text-xs font-semibold uppercase tracking-wider" data-i18n="pricingBadge">Foydani Himoyalash Tizimi</span>
+          </div>
+          <h3 class="font-serif font-bold text-xl md:text-2xl text-charcoal-900" data-i18n="pricingHeroTitle">
+            Aqlli narxlash &amp; Yangi taom tannarx kalkulyatori
+          </h3>
+          <p class="text-xs md:text-sm text-zinc-600 mt-1 max-w-3xl leading-relaxed" data-i18n="pricingHeroDesc">
+            Menyuga narxni «taxminan» qo'ymang. Masalliqlarni yozing, o'zingiz xohlagan sof foyda foizini tanlang — dastur menyuda turishi kerak bo'lgan aniq narxni va har bitta porsiyadan cho'ntakka tushadigan naqd pulni hisoblab beradi.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- LEFT: Recipe Formulation & Cost Inputs (7 cols) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-zinc-200 p-5 md:p-6 space-y-5 shadow-sm">
+            <div class="border-b border-zinc-200 pb-3 flex items-center justify-between">
+              <div>
+                <h4 class="font-serif font-bold text-base text-charcoal-900" data-i18n="recipeBreakdownTitle">Taom retsepti &amp; Masalliqlar sarfi</h4>
+                <p class="text-xs text-zinc-500" data-i18n="recipeBreakdownSub">Bitta porsiyaga ketadigan xomashyo narxlarini kiriting.</p>
+              </div>
+              <span class="text-xs font-mono bg-zinc-100 text-zinc-700 px-2 py-0.5 rounded border border-zinc-200" data-i18n="formulaTag">Jonli formula</span>
+            </div>
+
+            <!-- Dish Name & Category -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label class="text-xs font-medium text-zinc-700 block mb-1" data-i18n="dishNameLabel">Taom / Ichimlik nomi</label>
+                <input type="text" id="calcDishName" value="T-Bone Steyk (350g)" class="w-full text-xs p-2 bg-zinc-50 border border-zinc-300 rounded-lg focus:outline-none focus:border-zinc-500 font-medium">
+              </div>
+              <div>
+                <label class="text-xs font-medium text-zinc-700 block mb-1" data-i18n="categoryLabel">Kategoriya</label>
+                <select id="calcCategory" class="w-full text-xs p-2 bg-zinc-50 border border-zinc-300 rounded-lg focus:outline-none focus:border-zinc-500">
+                  <option value="Food" data-i18n="catFood">🍕 Asosiy taomlar</option>
+                  <option value="Drinks" data-i18n="catDrinks">☕ Ichimliklar</option>
+                  <option value="Snacks" data-i18n="catSnacks">🥪 Gazaklar</option>
+                  <option value="Sweets" data-i18n="catSweets">🍰 Shirinliklar</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Ingredient Spec Table -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-zinc-800" data-i18n="ingredientItemsLabel">Retsept masalliqlari</span>
+                <button onclick="addCalculatorRow()" class="text-xs text-emerald-600 hover:text-emerald-700 font-semibold flex items-center space-x-1">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span data-i18n="addIngredientBtn">+ Masalliq qo'shish</span>
+                </button>
+              </div>
+
+              <div class="border border-zinc-200 rounded-xl overflow-hidden">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-zinc-50 text-zinc-500 uppercase tracking-wider text-[10px] border-b border-zinc-200">
+                    <tr>
+                      <th class="py-2 px-3" data-i18n="colIngredient">Masalliq</th>
+                      <th class="py-2 px-2" data-i18n="colMeasure">Miqdori</th>
+                      <th class="py-2 px-2 text-right" data-i18n="colUnitPrice">Birlik narxi</th>
+                      <th class="py-2 px-3 text-right" data-i18n="colCostPortion">Porsiyaga sarf</th>
+                      <th class="py-2 px-2 text-center w-8"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="calculatorRowsBody" class="divide-y divide-zinc-200">
+                    <!-- Default rows populated via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Additional Overhead / Waste Allowance -->
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <div>
+                <label class="text-xs font-medium text-zinc-700 block mb-1" data-i18n="prepTrimBuffer">Oshxona chiqindi zaxirasi (%)</label>
+                <input type="number" id="calcWasteBuffer" value="5" min="0" max="25" oninput="recalculatePricing()" class="w-full text-xs p-2 bg-zinc-50 border border-zinc-300 rounded-lg focus:outline-none focus:border-zinc-500 font-mono">
+                <p class="text-[10px] text-zinc-400 mt-0.5" data-i18n="yieldLossNotice">Go'sht tozalashdagi tabiiy yo'qotish</p>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-zinc-700 block mb-1" data-i18n="overheadPkg">Idish / Bezak xarajati ($)</label>
+                <input type="number" id="calcOverhead" value="0.50" step="0.10" min="0" oninput="recalculatePricing()" class="w-full text-xs p-2 bg-zinc-50 border border-zinc-300 rounded-lg focus:outline-none focus:border-zinc-500 font-mono">
+                <p class="text-[10px] text-zinc-400 mt-0.5" data-i18n="miseEnPlaceNotice">Mizanplas va taqdimot</p>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT: Real-Time Dynamic Pricing Outputs (5 cols) -->
+          <div class="lg:col-span-5 bg-charcoal-900 text-white rounded-2xl p-5 md:p-6 space-y-5 shadow-lg flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <h4 class="font-serif font-bold text-base text-white" data-i18n="recommendedPriceTitle">Tavsiya etilgan menyu narxi</h4>
+                <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" data-i18n="targetControlledBadge">
+                  Nazorat ostidagi marja
+                </span>
+              </div>
+
+              <!-- Spending breakdown card -->
+              <div class="bg-zinc-800/80 rounded-xl p-3.5 my-4 border border-zinc-700/60 space-y-2 text-xs">
+                <div class="flex justify-between text-zinc-400">
+                  <span data-i18n="rawCostLabel">Masalliqlar tannarxi:</span>
+                  <span class="font-mono text-zinc-200" id="calcRawCostDisplay">$5.40</span>
+                </div>
+                <div class="flex justify-between text-zinc-400">
+                  <span data-i18n="overheadLabel">Chiqindi va bezak ustamasi:</span>
+                  <span class="font-mono text-zinc-200" id="calcOverheadDisplay">+$0.77</span>
+                </div>
+                <div class="flex justify-between text-zinc-200 font-semibold pt-1 border-t border-zinc-700">
+                  <span data-i18n="baseCostLabel">Bitta likopcha umumiy tannarxi:</span>
+                  <span class="font-mono text-white text-sm" id="calcTotalCostDisplay">$6.17</span>
+                </div>
+              </div>
+
+              <!-- Target Food Cost Slider -->
+              <div class="space-y-2 my-4">
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-zinc-300 font-medium" data-i18n="desiredFCLabel">Kerakli Food Cost %:</span>
+                  <span class="text-sm font-mono font-bold text-emerald-400" id="calcTargetPctDisplay">24.0%</span>
+                </div>
+                <input type="range" id="calcTargetPctSlider" min="15" max="40" step="0.5" value="24" oninput="recalculatePricing()" class="w-full cursor-pointer">
+                <div class="flex justify-between text-[10px] text-zinc-500">
+                  <span data-i18n="luxuryTier">15% (Ultra-Premium / Yuqori marja)</span>
+                  <span data-i18n="volumeTier">40% (Ommabop)</span>
+                </div>
+              </div>
+
+              <!-- Primary Price Output Callout -->
+              <div class="bg-gradient-to-br from-zinc-800 to-zinc-850 p-4 rounded-xl border border-zinc-700 text-center my-4">
+                <span class="text-[11px] uppercase tracking-wider text-zinc-400 font-medium" data-i18n="calculatedPriceLabel">Menyuga qo'yiladigan to'g'ri narx</span>
+                <div class="text-3xl md:text-4xl font-serif font-bold text-white mt-1" id="calcFinalPriceDisplay">
+                  $26.00
+                </div>
+                <p class="text-xs text-emerald-400 mt-1 font-medium" id="calcProfitPerPlateDisplay">
+                  +$19.83 cho'ntakka toza naqd foyda (76.0%)
+                </p>
+              </div>
+
+              <!-- Weekly Sales Volume Simulation -->
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between text-zinc-400">
+                  <span data-i18n="expectedWeeklyVol">Haftalik kutilayotgan sotuv (dona):</span>
+                  <input type="number" id="calcWeeklyVol" value="140" min="10" step="10" oninput="recalculatePricing()" class="w-20 text-right bg-zinc-800 border border-zinc-700 rounded px-2 py-0.5 text-white font-mono text-xs">
+                </div>
+                <div class="flex justify-between text-zinc-300 font-medium">
+                  <span data-i18n="projectedWeeklyProfit">Haftalik toza sof foyda:</span>
+                  <span class="font-mono text-emerald-400 font-bold" id="calcWeeklyProfitDisplay">+$2,776.20</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action: Add to live menu -->
+            <button onclick="saveDishToMenu()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-md transition flex items-center justify-center space-x-2">
+              <i data-lucide="check" class="w-4 h-4"></i>
+              <span data-i18n="saveDishBtn">Saqlash va faol menyuga qo'shish</span>
+            </button>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 4: FINANCIAL REPORTS & P&L (MOLIYAVIY HISOBOT) -->
+      <!-- ================================================================ -->
+      <section id="view-reports" class="hidden space-y-6">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-zinc-200">
+          <div>
+            <h3 class="font-serif font-bold text-lg text-charcoal-900" data-i18n="reportsTitle">Smenadagi moliyaviy hisobot &amp; P&amp;L</h3>
+            <p class="text-xs text-zinc-500" data-i18n="reportsSub">Restoran egalari va boshqaruvchilar uchun haqiqiy sof foyda va xarajatlar bayonnomasi.</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button onclick="downloadCSVReport()" class="px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded-lg text-xs font-medium flex items-center space-x-1.5 border border-zinc-300">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span data-i18n="downloadCsvBtn">CSV yuklab olish</span>
+            </button>
+            <button onclick="window.print()" class="px-3 py-1.5 bg-charcoal-900 hover:bg-charcoal-800 text-white rounded-lg text-xs font-medium flex items-center space-x-1.5">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span data-i18n="printStatementBtn">Chop etish</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- P&L Breakdown Card -->
+        <div class="bg-white rounded-2xl border border-zinc-200 p-6 space-y-6 shadow-sm">
+          
+          <div class="border-b border-zinc-200 pb-4 flex justify-between items-start">
+            <div>
+              <h4 class="font-serif font-bold text-xl text-charcoal-900" data-i18n="plStatementTitle">Foyda va zararlar to'g'risidagi hisobot (P&amp;L)</h4>
+              <p class="text-xs text-zinc-500 font-mono mt-0.5" data-i18n="plShiftInfo">Smena jurnali: Chorshanba, 04-noyabr, 2026 · Grand Heritage Hotel Operations</p>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800" data-i18n="reconciledBadge">
+              Tekshirildi va tasdiqlandi
+            </span>
+          </div>
+
+          <!-- Section 1: Gross Revenue -->
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between font-serif font-bold text-sm text-zinc-900 border-b border-zinc-100 pb-1">
+              <span data-i18n="plRevenueTitle">1. KASSA YALPI TUSHUMI</span>
+              <span class="font-mono">$2,500.00</span>
+            </div>
+            <div class="flex justify-between text-zinc-600 pl-4">
+              <span data-i18n="plRevFood">Oshxona va asosiy taomlar (82 porsiya)</span>
+              <span class="font-mono">$1,636.00</span>
+            </div>
+            <div class="flex justify-between text-zinc-600 pl-4">
+              <span data-i18n="plRevDrinks">Ichimliklar va qahva (42 porsiya)</span>
+              <span class="font-mono">$315.00</span>
+            </div>
+            <div class="flex justify-between text-zinc-600 pl-4">
+              <span data-i18n="plRevSnacks">Bar gazaklari (20 porsiya)</span>
+              <span class="font-mono">$198.00</span>
+            </div>
+            <div class="flex justify-between text-zinc-600 pl-4">
+              <span data-i18n="plRevSweets">Shirinliklar va desertlar (34 porsiya)</span>
+              <span class="font-mono">$351.00</span>
+            </div>
+          </div>
+
+          <!-- Section 2: Consumed Cost of Goods Sold (COGS) -->
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between font-serif font-bold text-sm text-zinc-900 border-b border-zinc-100 pb-1">
+              <span data-i18n="plCogsTitle">2. SARFLANGAN MASALLIQLAR TANNARXI (COGS)</span>
+              <span class="font-mono text-crimson-600">-$580.00 (23.2%)</span>
+            </div>
+            <div class="flex justify-between text-zinc-600 pl-4">
+              <span data-i18n="plCogsMeat">A5 Vagyü go'shti, lahm va parranda</span>
+              <span class="font-mono">-$286.00</span>
+            </div>
+            <div class="flex justify-between text-zinc-600 pl-4">
+              <span data-i18n="plCogsFish">Baliq va dengiz mahsulotlari</span>
+              <span class="font-mono">-$94.00</span>
+            </div>
+            <div class="flex justify-between text-zinc-600 pl-4">
+              <span data-i18n="plCogsVeg">Yangi sabzavotlar va ko'katlar</span>
+              <span class="font-mono">-$62.00</span>
+            </div>
+            <div class="flex justify-between text-zinc-600 pl-4">
+              <span data-i18n="plCogsDairy">Sut mahsulotlari va pishloqlar</span>
+              <span class="font-mono">-$58.00</span>
+            </div>
+            <div class="flex justify-between text-zinc-600 pl-4">
+              <span data-i18n="plCogsDry">Quruq mahsulotlar, truffel pastasi, shokolad</span>
+              <span class="font-mono">-$80.00</span>
+            </div>
+          </div>
+
+          <!-- Section 3: Kitchen Waste & Leftovers -->
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between font-serif font-bold text-sm text-zinc-900 border-b border-zinc-100 pb-1">
+              <span data-i18n="plWasteTitle">3. OSHXONA CHIQINDILARI VA ZARAR</span>
+              <span class="font-mono text-amber-600">-$67.00 (2.68%)</span>
+            </div>
+            <div class="flex justify-between text-zinc-600 pl-4">
+              <span data-i18n="plWasteDetails">24 ta hisobdan chiqarilgan porsiya tannarxi</span>
+              <span class="font-mono">-$67.00</span>
+            </div>
+          </div>
+
+          <!-- Section 4: Net Operating Shift Profit -->
+          <div class="bg-zinc-50 p-4 rounded-xl border border-zinc-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <div>
+              <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider" data-i18n="plNetResultTitle">RESTORTAN EGASIGA QOLGAN SOF FOYDA</span>
+              <p class="text-xs text-zinc-500" data-i18n="plNetResultSub">Tushumdan barcha mahsulot va chiqindilar chiqarib tashlandi</p>
+            </div>
+            <div class="text-right">
+              <span class="font-serif font-bold text-2xl text-emerald-600">+$1,853.00</span>
+              <span class="block text-xs font-semibold text-emerald-700" data-i18n="plNetResultMargin">74.1% Sof Naqd Marja</span>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 5: SETTINGS -->
+      <!-- ================================================================ -->
+      <section id="view-settings" class="hidden space-y-6">
+        
+        <div class="bg-white rounded-2xl border border-zinc-200 p-6 space-y-5 shadow-sm">
+          <h4 class="font-serif font-bold text-lg text-charcoal-900 border-b border-zinc-200 pb-3" data-i18n="settingsFormTitle">
+            Filial va dastur konfiguratsiyasi
+          </h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            <div>
+              <label class="font-medium text-zinc-700 block mb-1" data-i18n="settingOutletNameLabel">Filial / Muassasa nomi</label>
+              <input type="text" id="settingOutletName" value="Grand Heritage Hotel Operations" class="w-full p-2 bg-zinc-50 border border-zinc-300 rounded-lg">
+            </div>
+
+            <div>
+              <label class="font-medium text-zinc-700 block mb-1" data-i18n="settingTargetLabel">Rejadagi Food Cost %</label>
+              <input type="number" id="settingFoodCostTarget" value="24.5" step="0.1" class="w-full p-2 bg-zinc-50 border border-zinc-300 rounded-lg font-mono">
+            </div>
+
+            <div>
+              <label class="font-medium text-zinc-700 block mb-1" data-i18n="settingCurrencyLabel">Valyuta</label>
+              <select id="settingCurrency" class="w-full p-2 bg-zinc-50 border border-zinc-300 rounded-lg font-medium">
+                <option value="$">USD ($)</option>
+                <option value="UZS">UZS (so'm)</option>
+                <option value="RUB">RUB (₽)</option>
+                <option value="€">EUR (€)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button onclick="saveOutletSettings()" class="px-4 py-2 bg-charcoal-900 hover:bg-charcoal-800 text-white rounded-lg text-xs font-semibold shadow-sm transition" data-i18n="saveConfigBtn">
+              Sozlamalarni saqlash
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav class="no-print md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-zinc-200 z-40 px-3 py-2 flex justify-around items-center text-[10px]">
+    <button onclick="navigate('overview')" id="mobile-nav-overview" class="flex flex-col items-center space-y-1 text-charcoal-900 font-semibold">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+      <span data-i18n="navOverviewShort">Umumiy</span>
+    </button>
+
+    <button onclick="navigate('daily-entry')" id="mobile-nav-daily-entry" class="flex flex-col items-center space-y-1 text-zinc-400">
+      <i data-lucide="shield-alert" class="w-5 h-5"></i>
+      <span data-i18n="navDailyShort">Smena</span>
+    </button>
+
+    <!-- Center Highlight: Smart Pricing -->
+    <button onclick="navigate('smart-pricing')" id="mobile-nav-smart-pricing" class="flex flex-col items-center space-y-1 text-emerald-600">
+      <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center -mt-5 shadow-lg border-2 border-white">
+        <i data-lucide="calculator" class="w-5 h-5"></i>
+      </div>
+      <span class="font-semibold text-emerald-700" data-i18n="navPricingShort">Narxlash</span>
+    </button>
+
+    <button onclick="navigate('reports')" id="mobile-nav-reports" class="flex flex-col items-center space-y-1 text-zinc-400">
+      <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+      <span data-i18n="navReportsShort">Hisobot</span>
+    </button>
+
+    <button onclick="navigate('settings')" id="mobile-nav-settings" class="flex flex-col items-center space-y-1 text-zinc-400">
+      <i data-lucide="settings" class="w-5 h-5"></i>
+      <span data-i18n="navSettingsShort">Sozlama</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: FAST 5-SECOND WASTE LOGGER ==================== -->
+  <div id="wasteModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-zinc-200 shadow-2xl overflow-hidden flex flex-col">
+      <div class="p-4 border-b border-zinc-200 flex items-center justify-between bg-rose-50/70">
+        <div class="flex items-center space-x-2">
+          <i data-lucide="trash-2" class="w-5 h-5 text-rose-600"></i>
+          <div>
+            <h4 class="font-serif font-bold text-base text-zinc-900" data-i18n="wasteModalTitle">Tezkor Isrof &amp; Brak Qaydi</h4>
+            <p class="text-[11px] text-zinc-500" data-i18n="wasteModalSub">5 soniyada chiqindini yozing — zararni aniq ushlaymiz.</p>
+          </div>
+        </div>
+        <button onclick="closeWasteModal()" class="text-zinc-400 hover:text-zinc-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs">
+        <div>
+          <label class="font-semibold text-zinc-700 block mb-1" data-i18n="wasteSelectDish">Isrof bo'lgan taom</label>
+          <select id="wasteItemSelect" onchange="updateWasteModalPreview()" class="w-full p-2.5 bg-zinc-50 border border-zinc-300 rounded-xl font-medium">
+            <option value="Wagyu Beef Burger Deluxe">Wagyu Beef Burger Deluxe (tannarx: $4.80)</option>
+            <option value="Wild Mushroom & Black Truffle Risotto">Wild Mushroom Risotto (tannarx: $5.50)</option>
+            <option value="Handcrafted Truffle Tagliolini Carbonara">Tagliolini Carbonara (tannarx: $5.32)</option>
+            <option value="T-Bone Steyk (350g)">T-Bone Steyk (tannarx: $7.20)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-zinc-700 block mb-1" data-i18n="wastePortionsLabel">Porsiyalar soni</label>
+            <input type="number" id="wastePortionsInput" value="2" min="1" oninput="updateWasteModalPreview()" class="w-full p-2.5 bg-zinc-50 border border-zinc-300 rounded-xl font-mono text-base font-bold">
+          </div>
+          <div>
+            <label class="font-semibold text-zinc-700 block mb-1" data-i18n="wasteReasonLabel">Sababi</label>
+            <select id="wasteReasonSelect" class="w-full p-2.5 bg-zinc-50 border border-zinc-300 rounded-xl">
+              <option value="Kuyib ketdi">Kuyib ketdi (Oshpaz)</option>
+              <option value="To'kildi / Sindi">To'kildi / Sindi (Ofitsiant)</option>
+              <option value="Mijoz qaytardi">Mijoz qaytardi</option>
+              <option value="Muddati o'tdi">Muddati o'tdi (Yaroqsiz)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-rose-50 border border-rose-200 p-3 rounded-xl flex items-center justify-between text-xs">
+          <span class="text-rose-900 font-medium" data-i18n="wasteLossLabel">Sof foydadan ayriladigan zarar:</span>
+          <span class="font-mono text-base font-bold text-rose-600" id="wasteCalculatedLoss">-$9.60</span>
+        </div>
+      </div>
+
+      <div class="p-4 bg-zinc-50 border-t border-zinc-200 flex justify-end space-x-2">
+        <button onclick="closeWasteModal()" class="px-3.5 py-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-100 text-xs font-medium text-zinc-700" data-i18n="cancelBtn">Bekor qilish</button>
+        <button onclick="submitWasteEntry()" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold" data-i18n="confirmWasteBtn">Zararni qayd etish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RECORD SHIFT DISH ==================== -->
+  <div id="recordModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl border border-zinc-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
+        <div>
+          <h4 class="font-serif font-bold text-base text-charcoal-900" data-i18n="modalRecordTitle">Bugungi smena taomini yozish</h4>
+          <p class="text-xs text-zinc-500" data-i18n="modalRecordSub">Porsiya savdosi, sotuv narxi va oshxona chiqindisini kiriting.</p>
+        </div>
+        <button onclick="closeRecordModal()" class="text-zinc-400 hover:text-zinc-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll text-xs">
+        <div>
+          <label class="font-medium text-zinc-700 block mb-1" data-i18n="modalSelectItem">Retseptlardan birini tanlang</label>
+          <select id="modalItemSelect" onchange="onModalRecipeChange()" class="w-full p-2 bg-zinc-50 border border-zinc-300 rounded-lg">
+            <option value="Wagyu Beef Burger Deluxe">Wagyu Beef Burger Deluxe</option>
+            <option value="Wild Mushroom & Black Truffle Risotto">Wild Mushroom &amp; Black Truffle Risotto</option>
+            <option value="Handcrafted Truffle Tagliolini Carbonara">Handcrafted Truffle Tagliolini Carbonara</option>
+            <option value="Artisanal Single-Origin Pour Over">Artisanal Single-Origin Pour Over</option>
+            <option value="Ceremonial Uji Iced Matcha Latte">Ceremonial Uji Iced Matcha Latte</option>
+            <option value="Truffle Parmesan Hand-Cut Fries">Truffle Parmesan Hand-Cut Fries</option>
+            <option value="Basque Burnt Cheesecake">Basque Burnt Cheesecake</option>
+            <option value="Valrhona 70% Chocolate Ganache Tart">Valrhona 70% Chocolate Tart</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-medium text-zinc-700 block mb-1" data-i18n="modalSoldPortions">Sotilgan porsiyalar soni</label>
+            <input type="number" id="modalSold" value="10" min="1" oninput="updateModalLiveCalc()" class="w-full p-2 bg-zinc-50 border border-zinc-300 rounded-lg font-mono">
+          </div>
+          <div>
+            <label class="font-medium text-zinc-700 block mb-1" data-i18n="modalWastePortions">Chiqindi (kuygan / to'kilgan)</label>
+            <input type="number" id="modalWaste" value="1" min="0" oninput="updateModalLiveCalc()" class="w-full p-2 bg-zinc-50 border border-zinc-300 rounded-lg font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-medium text-zinc-700 block mb-1" data-i18n="modalSellingPrice">Menyudagi sotish narxi ($)</label>
+            <input type="number" id="modalPrice" value="20.00" step="0.5" oninput="updateModalLiveCalc()" class="w-full p-2 bg-zinc-50 border border-zinc-300 rounded-lg font-mono">
+          </div>
+          <div>
+            <label class="font-medium text-zinc-700 block mb-1" data-i18n="modalIngredientCost">Bitta porsiya tannarxi ($)</label>
+            <input type="number" id="modalCost" value="4.80" step="0.1" oninput="updateModalLiveCalc()" class="w-full p-2 bg-zinc-50 border border-zinc-300 rounded-lg font-mono">
+          </div>
+        </div>
+
+        <!-- Live Calculation Preview Card -->
+        <div class="bg-zinc-900 text-white p-4 rounded-xl space-y-2 border border-zinc-800">
+          <div class="flex justify-between text-zinc-400">
+            <span data-i18n="modalPreviewAddedRev">Qo'shilgan yalpi tushum:</span>
+            <span class="font-mono text-white font-bold" id="modalPreviewRev">$200.00</span>
+          </div>
+          <div class="flex justify-between text-zinc-400">
+            <span data-i18n="modalPreviewFoodCost">Smena Food Cost %:</span>
+            <span class="font-mono text-emerald-400 font-bold" id="modalPreviewFC">24.0%</span>
+          </div>
+          <div class="flex justify-between text-zinc-200 font-semibold border-t border-zinc-800 pt-1.5">
+            <span data-i18n="modalPreviewNetMargin">Sof foydaga qo'shilgan hissa:</span>
+            <span class="font-mono text-emerald-400 text-sm" id="modalPreviewMargin">+$147.20</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-zinc-50 border-t border-zinc-200 flex justify-end space-x-2">
+        <button onclick="closeRecordModal()" class="px-3.5 py-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-100 text-xs font-medium text-zinc-700" data-i18n="cancelBtn">Bekor qilish</button>
+        <button onclick="submitShiftDish()" class="px-4 py-1.5 rounded-lg bg-charcoal-900 hover:bg-charcoal-800 text-white text-xs font-semibold" data-i18n="confirmEntryBtn">Tasdiqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RECIPE SPEC INSPECTOR ==================== -->
+  <div id="recipeModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl border border-zinc-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
+        <div>
+          <h4 class="font-serif font-bold text-base text-charcoal-900" id="specModalTitle">Wagyu Beef Burger Deluxe</h4>
+          <span class="text-xs text-zinc-500 font-mono" id="specModalCategory">Category: Meals &amp; Mains</span>
+        </div>
+        <button onclick="closeRecipeModal()" class="text-zinc-400 hover:text-zinc-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll text-xs">
+        <div class="grid grid-cols-3 gap-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200 text-center font-mono">
+          <div>
+            <span class="text-[10px] text-zinc-500 block uppercase" data-i18n="colSellingPrice">Sotish narxi</span>
+            <span class="text-sm font-bold text-zinc-900" id="specModalPrice">$20.00</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-zinc-500 block uppercase" data-i18n="colPortionCost">Tannarx</span>
+            <span class="text-sm font-bold text-zinc-900" id="specModalCost">$4.80</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-zinc-500 block uppercase" data-i18n="colFoodCostPct">Food Cost %</span>
+            <span class="text-sm font-bold text-emerald-600" id="specModalFC">23.9%</span>
+          </div>
+        </div>
+
+        <div>
+          <h5 class="font-bold text-zinc-800 mb-2" data-i18n="specModalIngredientsTitle">Tex-karta bo'yicha masalliqlar tarkibi</h5>
+          <div class="border border-zinc-200 rounded-xl overflow-hidden">
+            <table class="w-full text-left">
+              <thead class="bg-zinc-50 text-zinc-500 uppercase tracking-wider text-[10px] border-b border-zinc-200 font-medium">
+                <tr>
+                  <th class="py-2 px-3" data-i18n="colIngredient">Masalliq</th>
+                  <th class="py-2 px-2" data-i18n="colMeasure">Miqdori</th>
+                  <th class="py-2 px-2 text-right" data-i18n="colUnitPrice">Birlik narxi</th>
+                  <th class="py-2 px-3 text-right" data-i18n="colCostPortion">Porsiyaga sarf</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-200 font-mono text-zinc-700" id="specModalTableBody">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-zinc-50 p-3.5 rounded-xl border border-zinc-200 text-zinc-600 space-y-1">
+          <strong class="text-zinc-800 block" data-i18n="specModalNotesTitle">Bosh oshpaz standartlari va taqdimot qoidasi:</strong>
+          <p id="specModalNotes">Wagyu kotletini o'rtacha (medium, ichki harorat 58°C) darajada qovurish. Briosh nonini sariyog'da qizartirish. Yangi truffel sousi bilan taqdim etish.</p>
+        </div>
+      </div>
+
+      <div class="p-3 bg-zinc-50 border-t border-zinc-200 flex justify-end">
+        <button onclick="closeRecipeModal()" class="px-4 py-1.5 rounded-lg bg-charcoal-900 text-white text-xs font-semibold" data-i18n="doneBtn">Tushunarli</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC & I18N ENGINE ==================== -->
+  <script>
+    const I18N = {
+      uz: {
+        brandTitle: "F&B Qo'riqchi",
+        liveBadge: "Himoyada",
+        activeOutletLabel: "Faol filial",
+        outletHotel: "Grand Heritage — Mehmonxona restorani",
+        outletRooftop: "Skyline — Ruftop bar & launj",
+        outletBistro: "L’Atelier — Bistro & qahvaxona",
+        navOverview: "Umumiy ko'rinish",
+        navDaily: "Smena & Isrof radari",
+        alertBadge: "Radar",
+        navSmartPricing: "Aqlli narxlash & Himoya",
+        newBadge: "Jonli",
+        navReports: "Moliyaviy hisobot (P&L)",
+        navSettings: "Sozlamalar",
+        navOverviewShort: "Umumiy",
+        navDailyShort: "Smena",
+        navPricingShort: "Narxlash",
+        navReportsShort: "Hisobot",
+        navSettingsShort: "Sozlama",
+        roleTitle: "Restoran Egasi",
+        roleSub: "Moliyaviy nazorat",
+        dateToday: "Bugun",
+        quickWasteBtn: "+ Isrof yozish",
+        recordShiftBtn: "+ Smena yozish",
+        spikeBadge: "⚠️ Narx O'sishi Xavfi",
+        spikeVendor: "Yetkazib beruvchi: Sysco Wagyu",
+        spikeTitle: "Go'sht narxi $18.00/kg dan $22.50/kg ga oshdi (+25%)!",
+        spikeDesc: "Natijada Wagyu Beef Burger Deluxe taomingizning food cost'i 23.9% dan 30.2% ga ko'tarilib ketdi. Har bir sotilgan burgerdan -$1.25 sof foyda yo'qotyapsiz!",
+        spikeFixBtn: "Narxni $20 dan $22.50 ga yangilash",
+        trueProfitTitle: "RESTORAN EGASINING CHO'NTAGIDAGI HAQIQIY TOZA PUL",
+        netResultLabel: "Sof Qolgan Naqd Foyda:",
+        trueProfitDesc: "Kassadagi tushum — bu sizning pulingiz emas. Faqat mahsulot tannarxi va oshxona chiqindilari chiqarib tashlangandagina haqiqiy foyda ko'rinadi.",
+        flowRev: "1. Kassa tushumi",
+        flowCogs: "2. Mahsulot sarfi",
+        flowWaste: "3. Isrof / Chiqindi",
+        flowNet: "4. Toza Naqd Pul",
+        kpiRevenue: "Kassa tushumi",
+        kpiRevenueSub: "178 ta porsiya sotildi",
+        kpiSpend: "Xarid xarajati",
+        kpiSpendSub: "3 ta yuk xati qabul qilindi",
+        kpiFoodCost: "Food Cost %",
+        kpiTarget: "Me'yor:",
+        kpiHealthyNotice: "✓ Foydali me'yor ichida",
+        kpiWaste: "Chiqindi va isrof",
+        kpiWasteSub: "Tushumning 2.68% qismi",
+        catFood: "🍕 Asosiy taomlar",
+        catDrinks: "☕ Ichimliklar",
+        catSnacks: "🥪 Gazaklar",
+        catSweets: "🍰 Shirinliklar",
+        menuTableTitle: "Jonli taomlar marjasi & Tannarx nazorati",
+        menuTableSub: "Qaysi taom qancha sof foyda keltirayotgani va uning haqiqiy tannarxi.",
+        searchPlaceholder: "Taom yoki toifani qidirish...",
+        colItemCategory: "Taom va toifa",
+        colSold: "Sotildi",
+        colSellingPrice: "Sotish narxi",
+        colPortionCost: "Tannarx",
+        colWaste: "Chiqindi",
+        colGrossRev: "Tushum",
+        colFoodCostPct: "Food Cost %",
+        colGrossMargin: "Marja %",
+        colRecipeSpec: "Retsept spec",
+        recipeCostBtn: "Tex-karta",
+        shiftAccountingTitle: "Har smenadagi Isrof & Kamomad Radari",
+        shiftAccountingSub: "Oy oxirini kutmang! Har kuni ertalabki va kechqurungi qoldiq solishtirilib, kamomad o'sha kuniyoq aniqlanadi.",
+        ledgerTitle: "Smenadagi go'sht va xomashyo harakati (Kamomad detektori)",
+        ledgerFormula: "Ertalab bor edi + Kirim − Sotildi = Qolishi kerak",
+        colRawItem: "Xomashyo",
+        colOpening: "1. Ertalab bor edi",
+        colReceived: "2. Kirim (Xarid)",
+        colUsed: "3. Kassada sotildi",
+        colActualCount: "4. Haqiqiy qoldi",
+        colExpected: "Qolishi kerak edi",
+        colVariance: "Radar Xulosasi",
+        invoicesTitle: "Bugungi qabul qilingan yuk xatlari (Yetkazib beruvchilar)",
+        invoicesSub: "Ushbu yuk xatlaridagi narxlar taomlarning retsept tannarxini avtomatik yangilaydi.",
+        logInvoiceBtn: "+ Yangi yuk xati",
+        colSupplier: "Yetkazib beruvchi",
+        colInvoiceNo: "Yuk xati raqami",
+        colCategory: "Kategoriya",
+        colItemsSummary: "Mahsulotlar mazmuni",
+        colTotalSpend: "Jami summa ($)",
+        colStatus: "Holati",
+        pricingBadge: "Foydani Himoyalash Tizimi",
+        pricingHeroTitle: "Aqlli narxlash & Yangi taom tannarx kalkulyatori",
+        pricingHeroDesc: "Menyuga narxni «taxminan» qo'ymang. Masalliqlarni yozing, o'zingiz xohlagan sof foyda foizini tanlang — dastur menyuda turishi kerak bo'lgan aniq narxni va har bitta porsiyadan cho'ntakka tushadigan naqd pulni hisoblab beradi.",
+        recipeBreakdownTitle: "Taom retsepti & Masalliqlar sarfi",
+        recipeBreakdownSub: "Bitta porsiyaga ketadigan xomashyo narxlarini kiriting.",
+        formulaTag: "Jonli formula",
+        dishNameLabel: "Taom / Ichimlik nomi",
+        categoryLabel: "Kategoriya",
+        ingredientItemsLabel: "Retsept masalliqlari",
+        addIngredientBtn: "+ Masalliq qo'shish",
+        colIngredient: "Masalliq",
+        colMeasure: "Miqdori",
+        colUnitPrice: "Birlik narxi",
+        colCostPortion: "Porsiyaga sarf",
+        prepTrimBuffer: "Oshxona chiqindi zaxirasi (%)",
+        yieldLossNotice: "Go'sht tozalashdagi tabiiy yo'qotish",
+        overheadPkg: "Idish / Bezak xarajati ($)",
+        miseEnPlaceNotice: "Mizanplas va taqdimot",
+        recommendedPriceTitle: "Tavsiya etilgan menyu narxi",
+        targetControlledBadge: "Nazorat ostidagi marja",
+        rawCostLabel: "Masalliqlar tannarxi:",
+        overheadLabel: "Chiqindi va bezak ustamasi:",
+        baseCostLabel: "Bitta likopcha umumiy tannarxi:",
+        desiredFCLabel: "Kerakli Food Cost %:",
+        luxuryTier: "15% (Ultra-Premium / Yuqori marja)",
+        volumeTier: "40% (Ommabop)",
+        calculatedPriceLabel: "Menyuga qo'yiladigan to'g'ri narx",
+        expectedWeeklyVol: "Haftalik kutilayotgan sotuv (dona):",
+        projectedWeeklyProfit: "Haftalik toza sof foyda:",
+        saveDishBtn: "Saqlash va faol menyuga qo'shish",
+        reportsTitle: "Smenadagi moliyaviy hisobot & P&L",
+        reportsSub: "Restoran egalari va boshqaruvchilar uchun haqiqiy sof foyda va xarajatlar bayonnomasi.",
+        downloadCsvBtn: "CSV yuklab olish",
+        printStatementBtn: "Chop etish",
+        plStatementTitle: "Foyda va zararlar to'g'risidagi hisobot (P&L)",
+        plShiftInfo: "Smena jurnali: Chorshanba, 04-noyabr, 2026 · Grand Heritage Hotel Operations",
+        reconciledBadge: "Tekshirildi va tasdiqlandi",
+        plRevenueTitle: "1. KASSA YALPI TUSHUMI",
+        plRevFood: "Oshxona va asosiy taomlar (82 porsiya)",
+        plRevDrinks: "Ichimliklar va qahva (42 porsiya)",
+        plRevSnacks: "Bar gazaklari (20 porsiya)",
+        plRevSweets: "Shirinliklar va desertlar (34 porsiya)",
+        plCogsTitle: "2. SARFLANGAN MASALLIQLAR TANNARXI (COGS)",
+        plCogsMeat: "A5 Vagyü go'shti, lahm va parranda",
+        plCogsFish: "Baliq va dengiz mahsulotlari",
+        plCogsVeg: "Yangi sabzavotlar va ko'katlar",
+        plCogsDairy: "Sut mahsulotlari va pishloqlar",
+        plCogsDry: "Quruq mahsulotlar, truffel pastasi, shokolad",
+        plWasteTitle: "3. OSHXONA CHIQINDILARI VA ZARAR",
+        plWasteDetails: "24 ta hisobdan chiqarilgan porsiya tannarxi",
+        plNetResultTitle: "RESTORAN EGASIGA QOLGAN SOF FOYDA",
+        plNetResultSub: "Tushumdan barcha mahsulot va chiqindilar chiqarib tashlandi",
+        plNetResultMargin: "74.1% Sof Naqd Marja",
+        settingsFormTitle: "Filial va dastur konfiguratsiyasi",
+        settingOutletNameLabel: "Filial / Muassasa nomi",
+        settingTargetLabel: "Rejadagi Food Cost %",
+        settingCurrencyLabel: "Valyuta",
+        saveConfigBtn: "Sozlamalarni saqlash",
+        wasteModalTitle: "Tezkor Isrof & Brak Qaydi",
+        wasteModalSub: "5 soniyada chiqindini yozing — zararni aniq ushlaymiz.",
+        wasteSelectDish: "Isrof bo'lgan taom",
+        wastePortionsLabel: "Porsiyalar soni",
+        wasteReasonLabel: "Sababi",
+        wasteLossLabel: "Sof foydadan ayriladigan zarar:",
+        confirmWasteBtn: "Zararni qayd etish",
+        modalRecordTitle: "Bugungi smena taomini yozish",
+        modalRecordSub: "Porsiya savdosi, sotuv narxi va oshxona chiqindisini kiriting.",
+        modalSelectItem: "Retseptlardan birini tanlang",
+        modalSoldPortions: "Sotilgan porsiyalar soni",
+        modalWastePortions: "Chiqindi (kuygan / to'kilgan)",
+        modalSellingPrice: "Menyudagi sotish narxi ($)",
+        modalIngredientCost: "Bitta porsiya tannarxi ($)",
+        modalPreviewAddedRev: "Qo'shilgan yalpi tushum:",
+        modalPreviewFoodCost: "Smena Food Cost %:",
+        modalPreviewNetMargin: "Sof foydaga qo'shilgan hissa:",
+        cancelBtn: "Bekor qilish",
+        confirmEntryBtn: "Tasdiqlash",
+        specModalIngredientsTitle: "Tex-karta bo'yicha masalliqlar tarkibi",
+        specModalNotesTitle: "Bosh oshpaz standartlari va taqdimot qoidasi:",
+        doneBtn: "Tushunarli"
+      },
+
+      ru: {
+        brandTitle: "F&B Страж",
+        liveBadge: "Под защитой",
+        activeOutletLabel: "Активная точка",
+        outletHotel: "Гранд Херитейдж — Отель",
+        outletRooftop: "Скайлайн — Руфтоп лаунж",
+        outletBistro: "Л’Ателье — Бистро & пекарня",
+        navOverview: "Общий обзор",
+        navDaily: "Смена & Радар списаний",
+        alertBadge: "Радар",
+        navSmartPricing: "Умный расчет & Защита",
+        newBadge: "Live",
+        navReports: "Финансовый отчет (P&L)",
+        navSettings: "Настройки",
+        navOverviewShort: "Обзор",
+        navDailyShort: "Смена",
+        navPricingShort: "Цены",
+        navReportsShort: "Отчет",
+        navSettingsShort: "Настройки",
+        roleTitle: "Владелец ресторана",
+        roleSub: "Финансовый контроль",
+        dateToday: "Сегодня",
+        quickWasteBtn: "+ Списание",
+        recordShiftBtn: "+ Запись смены",
+        spikeBadge: "⚠️ Риск потери маржи",
+        spikeVendor: "Поставщик: Sysco Wagyu",
+        spikeTitle: "Мясо подорожало с $18.00/кг до $22.50/кг (+25%)!",
+        spikeDesc: "Фудкост бургера Wagyu вырос с 23.9% до 30.2%. Вы теряете -$1.25 чистой прибыли на каждой порции!",
+        spikeFixBtn: "Обновить цену с $20 до $22.50",
+        trueProfitTitle: "РЕАЛЬНЫЕ ЧИСТЫЕ ДЕНЬГИ В КАРМАНЕ ВЛАДЕЛЬЦА",
+        netResultLabel: "Чистая прибыль на руки:",
+        trueProfitDesc: "Выручка в кассе — это не ваши деньги. Только после вычета реального расхода сырья и списаний видна настоящая прибыль.",
+        flowRev: "1. Выручка кассы",
+        flowCogs: "2. Расход сырья",
+        flowWaste: "3. Списания / Брак",
+        flowNet: "4. Чистые деньги",
+        kpiRevenue: "Кассовая выручка",
+        kpiRevenueSub: "178 проданных порций",
+        kpiSpend: "Закупка сырья",
+        kpiSpendSub: "3 накладные принято",
+        kpiFoodCost: "Фудкост %",
+        kpiTarget: "Цель:",
+        kpiHealthyNotice: "✓ В пределах нормы",
+        kpiWaste: "Списания и отходы",
+        kpiWasteSub: "2.68% от дневной выручки",
+        catFood: "🍕 Основные блюда",
+        catDrinks: "☕ Напитки",
+        catSnacks: "🥪 Закуски",
+        catSweets: "🍰 Десерты",
+        menuTableTitle: "Живая маржинальность и контроль себестоимости",
+        menuTableSub: "Сколько чистой прибыли приносит каждое блюдо в реальном времени.",
+        searchPlaceholder: "Поиск рецепта или категории...",
+        colItemCategory: "Блюдо и категория",
+        colSold: "Продано",
+        colSellingPrice: "Цена продажи",
+        colPortionCost: "Себестоимость",
+        colWaste: "Списания",
+        colGrossRev: "Выручка",
+        colFoodCostPct: "Фудкост %",
+        colGrossMargin: "Маржа %",
+        colRecipeSpec: "Техкарта",
+        recipeCostBtn: "Техкарта",
+        shiftAccountingTitle: "Ежедневный радар списаний и недостач",
+        shiftAccountingSub: "Не ждите конца месяца! Сверка остатков утро/вечер выявляет недостачи в тот же день.",
+        ledgerTitle: "Движение мяса и сырья (Детектор недостачи)",
+        ledgerFormula: "Утро было + Приход − Касса продала = Должно остаться",
+        colRawItem: "Сырье",
+        colOpening: "1. Утро было",
+        colReceived: "2. Приход",
+        colUsed: "3. Продано по кассе",
+        colActualCount: "4. Факт пересчета",
+        colExpected: "Должно остаться",
+        colVariance: "Вердикт Радара",
+        invoicesTitle: "Принятые накладные за смену",
+        invoicesSub: "Цены из этих накладных мгновенно обновляют себестоимость меню.",
+        logInvoiceBtn: "+ Новая накладная",
+        colSupplier: "Поставщик",
+        colInvoiceNo: "Номер накладной",
+        colCategory: "Категория",
+        colItemsSummary: "Список позиций",
+        colTotalSpend: "Сумма ($)",
+        colStatus: "Статус",
+        pricingBadge: "Система Защиты Маржи",
+        pricingHeroTitle: "Умный расчет цен и себестоимости блюд",
+        pricingHeroDesc: "Не ставьте цены «наугад». Укажите граммовки и желаемую маржу — система рассчитает правильную цену меню и чистый кэш с порции.",
+        recipeBreakdownTitle: "Состав порции и расход сырья",
+        recipeBreakdownSub: "Затраты на сырье по одной порции.",
+        formulaTag: "Живая формула",
+        dishNameLabel: "Название блюда / напитка",
+        categoryLabel: "Категория",
+        ingredientItemsLabel: "Ингредиенты по техкарте",
+        addIngredientBtn: "+ Добавить ингредиент",
+        colIngredient: "Ингредиент",
+        colMeasure: "Граммовка",
+        colUnitPrice: "Цена ед.",
+        colCostPortion: "На порцию",
+        prepTrimBuffer: "Потери при разделке и зачистке (%)",
+        yieldLossNotice: "Технологический процент уварки",
+        overheadPkg: "Упаковка / Подача ($)",
+        miseEnPlaceNotice: "Мизанплас и оформление",
+        recommendedPriceTitle: "Рекомендуемая цена в меню",
+        targetControlledBadge: "Контроль маржи",
+        rawCostLabel: "Затраты на сырье:",
+        overheadLabel: "Отходы и подача:",
+        baseCostLabel: "Полная себестоимость порции:",
+        desiredFCLabel: "Желаемый фудкост %:",
+        luxuryTier: "15% (Премиум)",
+        volumeTier: "40% (Объемное)",
+        calculatedPriceLabel: "Правильная цена меню",
+        expectedWeeklyVol: "Ожидаемый объем / неделя:",
+        projectedWeeklyProfit: "Чистая прибыль в неделю:",
+        saveDishBtn: "Сохранить и внести в меню",
+        reportsTitle: "Финансовый отчет смены & P&L",
+        reportsSub: "Реальный управленческий отчет для владельцев заведений.",
+        downloadCsvBtn: "Скачать CSV",
+        printStatementBtn: "Печать",
+        plStatementTitle: "Отчет о прибылях и убытках (P&L смены)",
+        plShiftInfo: "Смена: Среда, 04 ноября 2026 · Гранд Херитейдж Отель",
+        reconciledBadge: "Сверено и подтверждено",
+        plRevenueTitle: "1. ВАЛОВАЯ ВЫРУЧКА КАССЫ",
+        plRevFood: "Кухня и горячие блюда (82 порции)",
+        plRevDrinks: "Напитки и кофе (42 порции)",
+        plRevSnacks: "Барные закуски (20 порций)",
+        plRevSweets: "Кондитерские изделия (34 порции)",
+        plCogsTitle: "2. СЕБЕСТОИМОСТЬ РАСХОДА СЫРЬЯ (COGS)",
+        plCogsMeat: "Премиальное мясо, Вагю и птица",
+        plCogsFish: "Рыба и морепродукты",
+        plCogsVeg: "Свежие овощи и зелень",
+        plCogsDairy: "Молочные продукты и сыры",
+        plCogsDry: "Бакалея, трюфельные пасты, шоколад",
+        plWasteTitle: "3. КУХОННЫЕ ОТХОДЫ И СПИСАНИЯ",
+        plWasteDetails: "24 списанные порции по себестоимости",
+        plNetResultTitle: "ЧИСТАЯ ПРИБЫЛЬ ВЛАДЕЛЬЦА РЕСТОРАНА",
+        plNetResultSub: "Выручка очищена от стоимости сырья и всех списаний",
+        plNetResultMargin: "74.1% Чистая маржа",
+        settingsFormTitle: "Конфигурация филиала и параметры",
+        settingOutletNameLabel: "Название точки / заведения",
+        settingTargetLabel: "Целевой фудкост %",
+        settingCurrencyLabel: "Валюта",
+        saveConfigBtn: "Сохранить параметры",
+        wasteModalTitle: "Быстрая запись списаний (5 секунд)",
+        wasteModalSub: "Зафиксируйте брак за пару кликов — остановите утечку денег.",
+        wasteSelectDish: "Списанное блюдо",
+        wastePortionsLabel: "Количество порций",
+        wasteReasonLabel: "Причина списания",
+        wasteLossLabel: "Прямой убыток из чистой прибыли:",
+        confirmWasteBtn: "Зафиксировать убыток",
+        modalRecordTitle: "Запись блюда смены",
+        modalRecordSub: "Внесите продажи порций, цену и списания на кухне.",
+        modalSelectItem: "Выберите блюдо из техкарт",
+        modalSoldPortions: "Продано порций",
+        modalWastePortions: "Списания (брак / порча)",
+        modalSellingPrice: "Цена продажи в меню ($)",
+        modalIngredientCost: "Себестоимость порции ($)",
+        modalPreviewAddedRev: "Выручка с позиции:",
+        modalPreviewFoodCost: "Фудкост смены:",
+        modalPreviewNetMargin: "Вклад в прибыль:",
+        cancelBtn: "Отмена",
+        confirmEntryBtn: "Подтвердить запись",
+        specModalIngredientsTitle: "Состав ингредиентов по техкарте",
+        specModalNotesTitle: "Стандарты шефа и правила подачи:",
+        doneBtn: "Понятно"
+      },
+
+      en: {
+        brandTitle: "F&B Guard",
+        liveBadge: "Shield Active",
+        activeOutletLabel: "Active Outlet",
+        outletHotel: "Grand Heritage — Hotel Restaurant",
+        outletRooftop: "Skyline — Rooftop Lounge",
+        outletBistro: "L’Atelier — Bistro & Cafe",
+        navOverview: "Overview Dashboard",
+        navDaily: "Shift & Leak Radar",
+        alertBadge: "Radar",
+        navSmartPricing: "Smart Pricing & Shield",
+        newBadge: "Live",
+        navReports: "Financial Reports (P&L)",
+        navSettings: "Settings",
+        navOverviewShort: "Overview",
+        navDailyShort: "Shift",
+        navPricingShort: "Pricing",
+        navReportsShort: "Reports",
+        navSettingsShort: "Settings",
+        roleTitle: "Restaurant Owner",
+        roleSub: "Financial Control",
+        dateToday: "Today",
+        quickWasteBtn: "+ Log Waste",
+        recordShiftBtn: "+ Record Shift",
+        spikeBadge: "⚠️ Margin Erosion Alert",
+        spikeVendor: "Supplier: Sysco Wagyu",
+        spikeTitle: "Meat cost increased from $18.00/kg to $22.50/kg (+25%)!",
+        spikeDesc: "Wagyu Burger Deluxe food cost jumped from 23.9% to 30.2%. You are losing -$1.25 cash profit on every plate served!",
+        spikeFixBtn: "Update Price to $22.50",
+        trueProfitTitle: "REAL CASH IN THE RESTAURANT OWNER'S POCKET",
+        netResultLabel: "Net Cash Retained:",
+        trueProfitDesc: "POS revenue is not your money. Only after deducting consumed ingredient COGS and kitchen waste is real profit revealed.",
+        flowRev: "1. POS Revenue",
+        flowCogs: "2. Consumed COGS",
+        flowWaste: "3. Spoilage Loss",
+        flowNet: "4. Net Cash Profit",
+        kpiRevenue: "POS Revenue",
+        kpiRevenueSub: "178 portions sold",
+        kpiSpend: "Stock Spend",
+        kpiSpendSub: "3 invoices received",
+        kpiFoodCost: "Food Cost %",
+        kpiTarget: "Target:",
+        kpiHealthyNotice: "✓ Within healthy benchmark",
+        kpiWaste: "Waste & Loss",
+        kpiWasteSub: "2.68% of shift revenue",
+        catFood: "🍕 Food & Mains",
+        catDrinks: "☕ Drinks & Coffee",
+        catSnacks: "🥪 Snacks",
+        catSweets: "🍰 Desserts",
+        menuTableTitle: "Live Menu Margins & Cost Control",
+        menuTableSub: "Real cash profit contribution and live portion costs per item.",
+        searchPlaceholder: "Search recipe or category...",
+        colItemCategory: "Item & Category",
+        colSold: "Sold",
+        colSellingPrice: "Selling Price",
+        colPortionCost: "Portion Cost",
+        colWaste: "Waste",
+        colGrossRev: "Gross Rev.",
+        colFoodCostPct: "Food Cost %",
+        colGrossMargin: "Gross Margin",
+        colRecipeSpec: "Recipe Spec",
+        recipeCostBtn: "Recipe Spec",
+        shiftAccountingTitle: "Daily Shift Spoilage & Leak Radar",
+        shiftAccountingSub: "Don't wait for month-end audits! Morning vs evening counts catch leakage the very day it happens.",
+        ledgerTitle: "Meat & Ingredient Movement (Leak Detector)",
+        ledgerFormula: "Opening + Received − POS Sold = Expected Left",
+        colRawItem: "Raw Ingredient",
+        colOpening: "1. Opening Count",
+        colReceived: "2. Received (Spend)",
+        colUsed: "3. POS Depletion",
+        colActualCount: "4. Actual Left",
+        colExpected: "Expected Left",
+        colVariance: "Radar Verdict",
+        invoicesTitle: "Today's Incoming Deliveries",
+        invoicesSub: "Prices in these invoices immediately update recipe food costs.",
+        logInvoiceBtn: "+ Log Invoice",
+        colSupplier: "Supplier",
+        colInvoiceNo: "Invoice #",
+        colCategory: "Category",
+        colItemsSummary: "Items Summary",
+        colTotalSpend: "Total Spend ($)",
+        colStatus: "Status",
+        pricingBadge: "Margin Shield Engine",
+        pricingHeroTitle: "Intelligent Pricing & Recipe Cost Calculator",
+        pricingHeroDesc: "Never guess menu prices. Enter ingredients and desired profit margin — the app calculates the optimal selling price and pure net cash per plate.",
+        recipeBreakdownTitle: "Recipe Formulation & Spend",
+        recipeBreakdownSub: "Raw ingredient costs for one portion.",
+        formulaTag: "Live formula",
+        dishNameLabel: "Dish / Drink Name",
+        categoryLabel: "Category",
+        ingredientItemsLabel: "Recipe Ingredients",
+        addIngredientBtn: "+ Add Ingredient",
+        colIngredient: "Ingredient",
+        colMeasure: "Measure",
+        colUnitPrice: "Unit Price",
+        colCostPortion: "Cost/Portion",
+        prepTrimBuffer: "Prep Trim & Spoilage Buffer (%)",
+        yieldLossNotice: "Kitchen yield loss allowance",
+        overheadPkg: "Packaging / Garnish ($)",
+        miseEnPlaceNotice: "Mise en place & presentation",
+        recommendedPriceTitle: "Recommended Menu Price",
+        targetControlledBadge: "Target Controlled",
+        rawCostLabel: "Raw Ingredient Cost:",
+        overheadLabel: "Waste & Garnish Overhead:",
+        baseCostLabel: "Total Base Cost per Plate:",
+        desiredFCLabel: "Desired Food Cost %:",
+        luxuryTier: "15% (Ultra-Luxury)",
+        volumeTier: "40% (Volume Bistro)",
+        calculatedPriceLabel: "Calculated Selling Price",
+        expectedWeeklyVol: "Expected Portions / Week:",
+        projectedWeeklyProfit: "Projected Weekly Profit:",
+        saveDishBtn: "Save & Add to Active Menu",
+        reportsTitle: "Shift Financial Statement & P&L",
+        reportsSub: "True executive accounting statement for restaurant owners.",
+        downloadCsvBtn: "Download CSV",
+        printStatementBtn: "Print Statement",
+        plStatementTitle: "Operational Profit & Loss Statement",
+        plShiftInfo: "Shift Log: Wednesday, November 04, 2026 · Grand Heritage Hotel Operations",
+        reconciledBadge: "Reconciled & Approved",
+        plRevenueTitle: "1. POS GROSS REVENUE",
+        plRevFood: "Food & Mains (82 portions)",
+        plRevDrinks: "Beverages & Artisan Coffee (42 portions)",
+        plRevSnacks: "Bar Snacks & Starters (20 portions)",
+        plRevSweets: "Sweets & Pastry (34 portions)",
+        plCogsTitle: "2. CONSUMED INGREDIENT COST (COGS)",
+        plCogsMeat: "Premium Meat, Wagyu & Poultry",
+        plCogsFish: "Seafood & Fresh Catch",
+        plCogsVeg: "Fresh Farm Produce & Herbs",
+        plCogsDairy: "Dairy, Organic Milk & Cheeses",
+        plCogsDry: "Dry Goods, Truffle Pastes, Chocolate",
+        plWasteTitle: "3. KITCHEN WASTE & LOSS",
+        plWasteDetails: "24 recorded excess/trim portions at recipe cost",
+        plNetResultTitle: "NET CASH IN RESTAURANT OWNER'S POCKET",
+        plNetResultSub: "Gross revenue minus raw consumed costs and waste",
+        plNetResultMargin: "74.1% Net Cash Margin",
+        settingsFormTitle: "Outlet & Workspace Configuration",
+        settingOutletNameLabel: "Outlet / Venue Name",
+        settingTargetLabel: "Target Food Cost %",
+        settingCurrencyLabel: "Currency Symbol",
+        saveConfigBtn: "Save Configuration",
+        wasteModalTitle: "5-Second Spoilage & Waste Logger",
+        wasteModalSub: "Log kitchen dropped plates instantly — stop cash leaks.",
+        wasteSelectDish: "Wasted Dish",
+        wastePortionsLabel: "Number of Portions",
+        wasteReasonLabel: "Reason",
+        wasteLossLabel: "Direct loss deducted from net profit:",
+        confirmWasteBtn: "Log Loss",
+        modalRecordTitle: "Record Today's Shift Dish",
+        modalRecordSub: "Log portion sales, selling price, and kitchen waste.",
+        modalSelectItem: "Select Menu Item",
+        modalSoldPortions: "Portions Sold",
+        modalWastePortions: "Waste (Trim/Dropped Portions)",
+        modalSellingPrice: "Menu Selling Price ($)",
+        modalIngredientCost: "Portion Ingredient Cost ($)",
+        modalPreviewAddedRev: "Added Gross Revenue:",
+        modalPreviewFoodCost: "Shift Food Cost %:",
+        modalPreviewNetMargin: "Net Shift Profit Contribution:",
+        cancelBtn: "Cancel",
+        confirmEntryBtn: "Confirm Entry",
+        specModalIngredientsTitle: "Recipe Spec Ingredients",
+        specModalNotesTitle: "Chef Standards & Plating SOP:",
+        doneBtn: "Done"
+      }
+    };
+
+    const APP_STATE = {
+      currentView: 'overview',
+      currentLang: localStorage.getItem('fnb_lang') || 'uz',
+      outlet: 'hotel',
+      currency: '$',
+      targetFoodCost: 24.5,
+      menuItems: [
+        { id: 1, name: 'Wagyu Beef Burger Deluxe', category: 'Food', sold: 28, price: 20.00, cost: 4.80, waste: 3, notes: 'Brioche, truffle aioli, aged cheddar', specs: [
+          { item: 'A5 Wagyu Patty (200g)', measure: '0.2 kg', unitCost: '$18.00/kg', portionCost: 3.60 },
+          { item: 'Artisan Brioche Bun', measure: '1 pc', unitCost: '$0.45/pc', portionCost: 0.45 },
+          { item: 'Truffle Aioli & Cheddar', measure: '40 g', unitCost: '$18.75/kg', portionCost: 0.75 }
+        ]},
+        { id: 2, name: 'Wild Mushroom & Black Truffle Risotto', category: 'Food', sold: 24, price: 20.00, cost: 5.50, waste: 2, notes: 'Arborio, porcini, shaved truffle', specs: [
+          { item: 'Arborio Risotto Rice', measure: '120 g', unitCost: '$4.50/kg', portionCost: 0.54 },
+          { item: 'Wild Porcini & Truffle Paste', measure: '60 g', unitCost: '$65.00/kg', portionCost: 3.90 },
+          { item: 'Parmigiano Reggiano & Butter', measure: '45 g', unitCost: '$23.50/kg', portionCost: 1.06 }
+        ]},
+        { id: 3, name: 'Handcrafted Truffle Tagliolini Carbonara', category: 'Food', sold: 30, price: 19.87, cost: 5.32, waste: 3, notes: 'Guanciale, egg yolk, pecorino', specs: [
+          { item: 'Fresh Tagliolini Pasta', measure: '160 g', unitCost: '$6.00/kg', portionCost: 0.96 },
+          { item: 'Aged Guanciale', measure: '80 g', unitCost: '$35.00/kg', portionCost: 2.80 },
+          { item: 'Free-range Yolk & Pecorino', measure: '2 pc', unitCost: '$0.78/ea', portionCost: 1.56 }
+        ]},
+        { id: 4, name: 'Artisanal Single-Origin Pour Over & Cold Brew', category: 'Drinks', sold: 24, price: 7.50, cost: 1.19, waste: 2, notes: 'Specialty roasted beans', specs: [
+          { item: 'Specialty Roasted Beans', measure: '18 g', unitCost: '$45.00/kg', portionCost: 0.81 },
+          { item: 'Pure Brew & Ice', measure: '300 ml', unitCost: '$0.38/ea', portionCost: 0.38 }
+        ]},
+        { id: 5, name: 'Ceremonial Uji Iced Matcha Latte', category: 'Drinks', sold: 18, price: 7.50, cost: 1.19, waste: 2, notes: 'Kyoto ceremonial matcha, oat milk', specs: [
+          { item: 'Ceremonial Matcha Powder', measure: '4 g', unitCost: '$160.00/kg', portionCost: 0.64 },
+          { item: 'Organic Oat Milk', measure: '220 ml', unitCost: '$2.50/L', portionCost: 0.55 }
+        ]},
+        { id: 6, name: 'Truffle Parmesan Hand-Cut Fries', category: 'Snacks', sold: 20, price: 9.90, cost: 2.40, waste: 4, notes: 'Russet potatoes, white truffle oil', specs: [
+          { item: 'Russet Potatoes', measure: '300 g', unitCost: '$1.80/kg', portionCost: 0.54 },
+          { item: 'Truffle Oil, Grated Parm', measure: '30 g', unitCost: '$62.00/kg', portionCost: 1.86 }
+        ]},
+        { id: 7, name: 'Basque Burnt Cheesecake', category: 'Sweets', sold: 20, price: 10.50, cost: 1.65, waste: 5, notes: 'Cream cheese, berry compote', specs: [
+          { item: 'Cream Cheese & Cream', measure: '140 g', unitCost: '$8.50/kg', portionCost: 1.19 },
+          { item: 'Berry Compote', measure: '40 g', unitCost: '$11.50/kg', portionCost: 0.46 }
+        ]},
+        { id: 8, name: 'Valrhona 70% Dark Chocolate Tart', category: 'Sweets', sold: 14, price: 10.07, cost: 1.64, waste: 3, notes: 'Guanaja chocolate, gold leaf', specs: [
+          { item: 'Valrhona Guanaja 70%', measure: '50 g', unitCost: '$24.00/kg', portionCost: 1.20 },
+          { item: 'Pâte Sablée Crust Shell', measure: '1 pc', unitCost: '$0.44/pc', portionCost: 0.44 }
+        ]}
+      ],
+      stockLedger: [
+        { item: 'A5 Wagyu Lahm Go\'sht (kg)', unit: 'kg', opening: 18.0, received: 10.0, used: 8.4, actual: 18.1, expected: 19.6, variance: -1.5, loss: 27.00, chef: 'Oshpaz Bobur' },
+        { item: 'Arborio Risotto Guruch (kg)', unit: 'kg', opening: 28.0, received: 10.0, used: 3.1, actual: 34.6, expected: 34.9, variance: -0.3, loss: 1.35, chef: 'Oshpaz Farhod' },
+        { item: 'Tagliolini Yangi Pasta (kg)', unit: 'kg', opening: 18.5, received: 8.0, used: 5.3, actual: 21.2, expected: 21.2, variance: 0.0, loss: 0.00, chef: 'Smena A' },
+        { item: 'Parmigiano Pishloq (kg)', unit: 'kg', opening: 8.5, received: 5.0, used: 2.1, actual: 10.6, expected: 11.4, variance: -0.8, loss: 18.80, chef: 'Oshpaz Bobur' },
+        { item: 'Organik Sut (Litr)', unit: 'L', opening: 35.0, received: 24.0, used: 14.2, actual: 44.8, expected: 44.8, variance: 0.0, loss: 0.00, chef: 'Barista Sarvar' }
+      ],
+      invoices: [
+        { supplier: 'Sysco Fine Meats & Wagyu', invoiceNo: 'INV-88219', category: 'Go\'sht', items: 'A5 Wagyu lahm go\'sht (narx +25% oshgan)', spend: 412.00, status: 'Audited' },
+        { supplier: 'Gourmet Italian Importers', invoiceNo: 'INV-44102', category: 'Ombor', items: 'Arborio rice, black truffle paste', spend: 184.00, status: 'Verified' },
+        { supplier: 'Valley Organic Dairy & Eggs', invoiceNo: 'INV-10924', category: 'Sut', items: 'Organic milk, heavy cream, butter', spend: 132.00, status: 'Audited' }
+      ],
+      calculatorRows: [
+        { name: 'Prime Tenderloin Steyk (300g)', measure: '1 pc', unitCost: 4.80 },
+        { name: 'Sariyog\' & Ziravorlar', measure: '30 g', unitCost: 0.85 },
+        { name: 'Qovurilgan Qovoqcha & Kartoshka', measure: '120 g', unitCost: 0.52 }
+      ],
+      totalShiftWasteLoss: 67.00
+    };
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) lang = 'uz';
+      APP_STATE.currentLang = lang;
+      localStorage.setItem('fnb_lang', lang);
+
+      // Update Header Switcher
+      ['uz', 'ru', 'en'].forEach(l => {
+        const btn = document.getElementById('lang-btn-' + l);
+        if (btn) {
+          if (l === lang) {
+            btn.className = 'px-2.5 py-1 rounded-md text-[11px] transition bg-charcoal-900 text-white shadow-xs font-bold';
+          } else {
+            btn.className = 'px-2.5 py-1 rounded-md text-[11px] transition text-zinc-600 hover:text-zinc-900 font-medium';
+          }
+        }
+      });
+
+      // Translate all DOM text
+      const dict = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.innerText = dict[key];
+      });
+
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        const key = el.getAttribute('data-i18n-ph');
+        if (dict[key]) el.setAttribute('placeholder', dict[key]);
+      });
+
+      renderMenuTable();
+      renderStockLedger();
+      renderInvoices();
+      renderCalculatorRows();
+      updateNavigationTitle();
+    }
+
+    function updateNavigationTitle() {
+      const titles = {
+        uz: {
+          'overview': 'Umumiy ko\'rinish',
+          'daily-entry': 'Smena & Isrof radari',
+          'smart-pricing': 'Aqlli narxlash & Himoya',
+          'reports': 'Moliyaviy hisobot (P&L)',
+          'settings': 'Filial sozlamalari'
+        },
+        ru: {
+          'overview': 'Общий обзор и дашборд',
+          'daily-entry': 'Смена & Радар списаний',
+          'smart-pricing': 'Умный расчет & Защита',
+          'reports': 'Финансовый отчет (P&L)',
+          'settings': 'Настройки заведения'
+        },
+        en: {
+          'overview': 'Overview Dashboard',
+          'daily-entry': 'Shift & Leak Radar',
+          'smart-pricing': 'Smart Pricing & Shield',
+          'reports': 'Financial Reports (P&L)',
+          'settings': 'Outlet Settings'
+        }
+      };
+
+      const lang = APP_STATE.currentLang;
+      const v = APP_STATE.currentView;
+      const el = document.getElementById('headerTitle');
+      if (el && titles[lang] && titles[lang][v]) {
+        el.innerText = titles[lang][v];
+      }
+    }
+
+    function navigate(viewId) {
+      APP_STATE.currentView = viewId;
+      const views = ['overview', 'daily-entry', 'smart-pricing', 'reports', 'settings'];
+      
+      views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) {
+          if (v === viewId) el.classList.remove('hidden');
+          else el.classList.add('hidden');
+        }
+
+        const desktopBtn = document.getElementById('nav-btn-' + v);
+        if (desktopBtn) {
+          if (v === viewId) {
+            desktopBtn.className = 'nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left font-medium transition-all bg-zinc-800 text-white shadow-sm';
+          } else {
+            desktopBtn.className = 'nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left font-medium transition-all text-zinc-400 hover:text-white hover:bg-zinc-800/60';
+          }
+        }
+      });
+
+      // Mobile Navigation Highlights
+      const mobileNavs = ['overview', 'daily-entry', 'smart-pricing', 'reports', 'settings'];
+      mobileNavs.forEach(mn => {
+        const mBtn = document.getElementById('mobile-nav-' + mn);
+        if (mBtn) {
+          if (mn === viewId) {
+            mBtn.className = 'flex flex-col items-center space-y-1 text-charcoal-900 font-semibold';
+          } else if (mn === 'smart-pricing') {
+            mBtn.className = 'flex flex-col items-center space-y-1 text-emerald-600';
+          } else {
+            mBtn.className = 'flex flex-col items-center space-y-1 text-zinc-400';
+          }
+        }
+      });
+
+      updateNavigationTitle();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // KILLER FEATURE 1: 1-CLICK DYNAMIC PRICE FIX ACTION
+    function applyRecommendedPriceFix() {
+      const burger = APP_STATE.menuItems.find(i => i.id === 1);
+      if (burger) {
+        burger.price = 22.50; // New recommended price
+        burger.cost = 5.25;  // Adjusted for meat price spike
+      }
+      renderMenuTable();
+
+      const alertBanner = document.getElementById('priceSpikeAlertBanner');
+      if (alertBanner) {
+        alertBanner.className = 'bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 md:p-5 text-emerald-950 shadow-sm flex items-center justify-between gap-4 transition';
+        alertBanner.innerHTML = `
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-200 flex items-center justify-center text-emerald-800 shrink-0">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider block">✓ Marja Muvaffaqiyatli Saqlab Qolindi!</span>
+              <p class="text-xs text-emerald-900 mt-0.5">Wagyu Burger narxi $22.50 ga ko'tarildi. Food cost 23.3% darajasiga qaytdi va har bir porsiyadan sof foydangiz to'liq himoyalandi!</p>
+            </div>
+          </div>
+          <span class="text-xs font-mono font-bold bg-emerald-200 text-emerald-900 px-3 py-1.5 rounded-lg shrink-0">Himoyalandi ✓</span>
+        `;
+        lucide.createIcons();
+      }
+      alert("Ajoyib! Wagyu Burger narxi yangilandi. Endi restoran har bir sotilgan burgerdan o'zining to'liq sof foydasini oladi.");
+    }
+
+    function renderMenuTable() {
+      const tbody = document.getElementById('menuTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      const dict = I18N[APP_STATE.currentLang];
+
+      APP_STATE.menuItems.forEach((item) => {
+        const itemRev = item.sold * item.price;
+        const itemConsumedCost = item.sold * item.cost;
+        const itemWasteCost = item.waste * item.cost;
+        const totalItemCost = itemConsumedCost + itemWasteCost;
+        const foodCostPct = ((totalItemCost / itemRev) * 100).toFixed(1);
+        const grossMarginPct = (100 - parseFloat(foodCostPct)).toFixed(1);
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-zinc-50/70 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-4">
+            <div class="font-semibold text-zinc-900">${item.name}</div>
+            <div class="text-[10px] text-zinc-400 font-mono">${item.category} · ${item.notes}</div>
+          </td>
+          <td class="py-3 px-3 text-right font-mono font-medium">${item.sold}</td>
+          <td class="py-3 px-3 text-right font-mono font-bold text-zinc-900">$${item.price.toFixed(2)}</td>
+          <td class="py-3 px-3 text-right font-mono text-zinc-600">$${item.cost.toFixed(2)}</td>
+          <td class="py-3 px-3 text-right font-mono text-crimson-600">${item.waste} <span class="text-[10px] text-zinc-400">($${itemWasteCost.toFixed(0)})</span></td>
+          <td class="py-3 px-3 text-right font-mono font-bold text-zinc-900">$${itemRev.toFixed(0)}</td>
+          <td class="py-3 px-3 text-right font-mono font-semibold ${parseFloat(foodCostPct) <= 24.5 ? 'text-emerald-600' : 'text-amber-600'}">${foodCostPct}%</td>
+          <td class="py-3 px-3 text-right font-mono font-bold text-emerald-600">${grossMarginPct}%</td>
+          <td class="py-3 px-4 text-center">
+            <button onclick="openRecipeModal(${item.id})" class="px-2.5 py-1 text-[11px] rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-medium border border-zinc-200 transition">
+              ${dict.recipeCostBtn}
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterMenuTable() {
+      const q = document.getElementById('menuSearchInput').value.toLowerCase();
+      const rows = document.querySelectorAll('#menuTableBody tr');
+      rows.forEach(r => {
+        r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+
+    // KILLER FEATURE 2: DAILY SHIFT LEAK RADAR RENDERING
+    function renderStockLedger() {
+      const tbody = document.getElementById('stockLedgerBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      const isUz = APP_STATE.currentLang === 'uz';
+      const isRu = APP_STATE.currentLang === 'ru';
+
+      APP_STATE.stockLedger.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = item.variance < 0 ? 'bg-rose-50/40 hover:bg-rose-50/70 transition' : 'hover:bg-zinc-50/70 transition';
+        const hasLeak = item.variance < 0;
+
+        let radarVerdict = '';
+        if (hasLeak) {
+          radarVerdict = isUz 
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">🚨 Kamomad: ${item.variance} ${item.unit} (-$${item.loss.toFixed(2)}) · ${item.chef}</span>`
+            : (isRu 
+                ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">🚨 Недостача: ${item.variance} ${item.unit} (-$${item.loss.toFixed(2)}) · ${item.chef}</span>`
+                : `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">🚨 Leak: ${item.variance} ${item.unit} (-$${item.loss.toFixed(2)}) · ${item.chef}</span>`);
+        } else {
+          radarVerdict = isUz 
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-100 text-emerald-800">✓ Aniq balans</span>`
+            : (isRu 
+                ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-100 text-emerald-800">✓ Баланс в норме</span>`
+                : `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-100 text-emerald-800">✓ Accurate balance</span>`);
+        }
+
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-sans font-semibold text-zinc-900">${item.item}</td>
+          <td class="py-3 px-3 text-right font-mono">${item.opening.toFixed(1)}</td>
+          <td class="py-3 px-3 text-right font-mono text-emerald-600 font-bold">+${item.received.toFixed(1)}</td>
+          <td class="py-3 px-3 text-right font-mono text-zinc-600">-${item.used.toFixed(1)}</td>
+          <td class="py-3 px-3 text-right font-mono font-bold text-zinc-900">${item.actual.toFixed(1)}</td>
+          <td class="py-3 px-3 text-right font-mono text-zinc-500">${item.expected.toFixed(1)}</td>
+          <td class="py-3 px-4 text-right">${radarVerdict}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderInvoices() {
+      const tbody = document.getElementById('invoiceTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      APP_STATE.invoices.forEach(inv => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-zinc-50/70 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-semibold text-zinc-900">${inv.supplier}</td>
+          <td class="py-3 px-3 font-mono text-zinc-500">${inv.invoiceNo}</td>
+          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-700">${inv.category}</span></td>
+          <td class="py-3 px-3 text-zinc-500 truncate max-w-xs">${inv.items}</td>
+          <td class="py-3 px-3 text-right font-mono font-bold text-zinc-900">$${inv.spend.toFixed(2)}</td>
+          <td class="py-3 px-4 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">${inv.status}</span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // SMART PRICING LOGIC
+    function renderCalculatorRows() {
+      const tbody = document.getElementById('calculatorRowsBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      APP_STATE.calculatorRows.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2 px-3">
+            <input type="text" value="${row.name}" oninput="APP_STATE.calculatorRows[${idx}].name=this.value" class="w-full text-xs p-1 bg-transparent border-b border-zinc-200 focus:outline-none">
+          </td>
+          <td class="py-2 px-2">
+            <input type="text" value="${row.measure}" oninput="APP_STATE.calculatorRows[${idx}].measure=this.value" class="w-20 text-xs p-1 bg-transparent border-b border-zinc-200 focus:outline-none">
+          </td>
+          <td class="py-2 px-2 text-right">
+            <input type="number" step="0.1" value="${row.unitCost.toFixed(2)}" oninput="APP_STATE.calculatorRows[${idx}].unitCost=parseFloat(this.value)||0; recalculatePricing()" class="w-16 text-xs p-1 text-right font-mono bg-transparent border-b border-zinc-200 focus:outline-none">
+          </td>
+          <td class="py-2 px-3 text-right font-mono font-semibold text-zinc-800">$${row.unitCost.toFixed(2)}</td>
+          <td class="py-2 px-2 text-center">
+            <button onclick="removeCalculatorRow(${idx})" class="text-zinc-400 hover:text-crimson-600 font-bold">×</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      recalculatePricing();
+    }
+
+    function addCalculatorRow() {
+      const defaultName = APP_STATE.currentLang === 'uz' ? 'Yangi masalliq / Ziravor' : (APP_STATE.currentLang === 'ru' ? 'Свежая зелень / Специи' : 'Fresh Herb / Garnish');
+      APP_STATE.calculatorRows.push({ name: defaultName, measure: '20 g', unitCost: 0.50 });
+      renderCalculatorRows();
+    }
+
+    function removeCalculatorRow(idx) {
+      if (APP_STATE.calculatorRows.length > 1) {
+        APP_STATE.calculatorRows.splice(idx, 1);
+        renderCalculatorRows();
+      }
+    }
+
+    function recalculatePricing() {
+      const rawCost = APP_STATE.calculatorRows.reduce((sum, r) => sum + (parseFloat(r.unitCost) || 0), 0);
+      const wasteBufferPct = parseFloat(document.getElementById('calcWasteBuffer').value) || 0;
+      const overhead = parseFloat(document.getElementById('calcOverhead').value) || 0;
+      
+      const wasteAddon = rawCost * (wasteBufferPct / 100);
+      const totalCost = rawCost + wasteAddon + overhead;
+
+      const targetPct = parseFloat(document.getElementById('calcTargetPctSlider').value) || 24;
+      document.getElementById('calcTargetPctDisplay').innerText = targetPct.toFixed(1) + '%';
+
+      const rawPrice = totalCost / (targetPct / 100);
+      const roundedPrice = Math.ceil(rawPrice * 2) / 2;
+
+      const profitPerPlate = roundedPrice - totalCost;
+      const grossMarginPct = ((profitPerPlate / roundedPrice) * 100).toFixed(1);
+
+      document.getElementById('calcRawCostDisplay').innerText = '$' + rawCost.toFixed(2);
+      document.getElementById('calcOverheadDisplay').innerText = '+$' + (wasteAddon + overhead).toFixed(2);
+      document.getElementById('calcTotalCostDisplay').innerText = '$' + totalCost.toFixed(2);
+      document.getElementById('calcFinalPriceDisplay').innerText = '$' + roundedPrice.toFixed(2);
+
+      const netTag = APP_STATE.currentLang === 'uz' ? 'cho\'ntakka toza naqd foyda' : (APP_STATE.currentLang === 'ru' ? 'чистая прибыль на руки' : 'net cash in pocket');
+      document.getElementById('calcProfitPerPlateDisplay').innerText = `+$${profitPerPlate.toFixed(2)} ${netTag} (${grossMarginPct}%)`;
+
+      const weeklyVol = parseInt(document.getElementById('calcWeeklyVol').value) || 100;
+      const weeklyProfit = profitPerPlate * weeklyVol;
+      document.getElementById('calcWeeklyProfitDisplay').innerText = '+$' + weeklyProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function saveDishToMenu() {
+      const name = document.getElementById('calcDishName').value;
+      const cat = document.getElementById('calcCategory').value;
+      const price = parseFloat(document.getElementById('calcFinalPriceDisplay').innerText.replace('$', '')) || 25;
+      const cost = parseFloat(document.getElementById('calcTotalCostDisplay').innerText.replace('$', '')) || 6;
+
+      APP_STATE.menuItems.unshift({
+        id: Date.now(),
+        name: name,
+        category: cat,
+        sold: 0,
+        price: price,
+        cost: cost,
+        waste: 0,
+        notes: 'Shef mualliflik retsepti',
+        specs: APP_STATE.calculatorRows.map(r => ({ item: r.name, measure: r.measure, unitCost: '$' + r.unitCost.toFixed(2), portionCost: r.unitCost }))
+      });
+
+      renderMenuTable();
+      alert(`Muvaffaqiyatli! "${name}" taomi $${price.toFixed(2)} narx bilan menyuga qo'shildi.`);
+      navigate('overview');
+    }
+
+    // FAST 5-SECOND WASTE LOGGER
+    function openWasteModal() {
+      document.getElementById('wasteModal').classList.remove('hidden');
+      updateWasteModalPreview();
+    }
+    function closeWasteModal() {
+      document.getElementById('wasteModal').classList.add('hidden');
+    }
+
+    function updateWasteModalPreview() {
+      const dish = document.getElementById('wasteItemSelect').value;
+      const count = parseInt(document.getElementById('wastePortionsInput').value) || 1;
+      let costPerPortion = 4.80;
+      if (dish.includes('Risotto')) costPerPortion = 5.50;
+      if (dish.includes('Tagliolini')) costPerPortion = 5.32;
+      if (dish.includes('T-Bone')) costPerPortion = 7.20;
+
+      const totalLoss = costPerPortion * count;
+      document.getElementById('wasteCalculatedLoss').innerText = `-$${totalLoss.toFixed(2)}`;
+    }
+
+    function submitWasteEntry() {
+      const dish = document.getElementById('wasteItemSelect').value;
+      const count = parseInt(document.getElementById('wastePortionsInput').value) || 1;
+      const reason = document.getElementById('wasteReasonSelect').value;
+      
+      let costPerPortion = 4.80;
+      if (dish.includes('Risotto')) costPerPortion = 5.50;
+      if (dish.includes('Tagliolini')) costPerPortion = 5.32;
+      if (dish.includes('T-Bone')) costPerPortion = 7.20;
+      const addedLoss = costPerPortion * count;
+
+      APP_STATE.totalShiftWasteLoss += addedLoss;
+      document.getElementById('flowWasteVal').innerText = `-$${APP_STATE.totalShiftWasteLoss.toFixed(2)}`;
+      document.getElementById('kpiWasteDollars').innerText = `-$${APP_STATE.totalShiftWasteLoss.toFixed(2)}`;
+      
+      const newNet = 2500 - 580 - APP_STATE.totalShiftWasteLoss;
+      document.getElementById('heroNetProfit').innerText = `+$${newNet.toFixed(2)}`;
+      document.getElementById('flowNetVal').innerText = `+$${newNet.toFixed(2)}`;
+
+      closeWasteModal();
+      alert(`Isrof qayd etildi: ${count} ta porsiya (${reason}). Sof foydadan -$${addedLoss.toFixed(2)} ayirildi.`);
+    }
+
+    // MODAL HANDLERS
+    function openRecordModal() {
+      document.getElementById('recordModal').classList.remove('hidden');
+      updateModalLiveCalc();
+    }
+    function closeRecordModal() {
+      document.getElementById('recordModal').classList.add('hidden');
+    }
+
+    function onModalRecipeChange() {
+      const name = document.getElementById('modalItemSelect').value;
+      const found = APP_STATE.menuItems.find(m => m.name === name);
+      if (found) {
+        document.getElementById('modalPrice').value = found.price.toFixed(2);
+        document.getElementById('modalCost').value = found.cost.toFixed(2);
+      }
+      updateModalLiveCalc();
+    }
+
+    function updateModalLiveCalc() {
+      const sold = parseInt(document.getElementById('modalSold').value) || 0;
+      const waste = parseInt(document.getElementById('modalWaste').value) || 0;
+      const price = parseFloat(document.getElementById('modalPrice').value) || 0;
+      const cost = parseFloat(document.getElementById('modalCost').value) || 0;
+
+      const rev = sold * price;
+      const totalConsumed = (sold + waste) * cost;
+      const foodCostPct = rev > 0 ? ((totalConsumed / rev) * 100).toFixed(1) : 0;
+      const margin = rev - totalConsumed;
+
+      document.getElementById('modalPreviewRev').innerText = '$' + rev.toFixed(2);
+      document.getElementById('modalPreviewFC').innerText = foodCostPct + '%';
+      document.getElementById('modalPreviewMargin').innerText = '+$' + margin.toFixed(2);
+    }
+
+    function submitShiftDish() {
+      const name = document.getElementById('modalItemSelect').value;
+      const sold = parseInt(document.getElementById('modalSold').value) || 0;
+      const waste = parseInt(document.getElementById('modalWaste').value) || 0;
+      const price = parseFloat(document.getElementById('modalPrice').value) || 0;
+      const cost = parseFloat(document.getElementById('modalCost').value) || 0;
+
+      const existing = APP_STATE.menuItems.find(m => m.name === name);
+      if (existing) {
+        existing.sold += sold;
+        existing.waste += waste;
+        existing.price = price;
+        existing.cost = cost;
+      }
+      renderMenuTable();
+      closeRecordModal();
+      alert(`${name} bo'yicha smena yozuvi kiritildi.`);
+    }
+
+    function openRecipeModal(itemId) {
+      const item = APP_STATE.menuItems.find(m => m.id === itemId);
+      if (!item) return;
+
+      document.getElementById('specModalTitle').innerText = item.name;
+      document.getElementById('specModalCategory').innerText = `Toifa: ${item.category}`;
+      document.getElementById('specModalPrice').innerText = '$' + item.price.toFixed(2);
+      document.getElementById('specModalCost').innerText = '$' + item.cost.toFixed(2);
+      document.getElementById('specModalFC').innerText = ((item.cost / item.price) * 100).toFixed(1) + '%';
+      document.getElementById('specModalNotes').innerText = item.notes;
+
+      const tbody = document.getElementById('specModalTableBody');
+      tbody.innerHTML = '';
+      (item.specs || []).forEach(spec => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2 px-3 font-sans font-medium text-zinc-900">${spec.item}</td>
+          <td class="py-2 px-2 text-zinc-500">${spec.measure}</td>
+          <td class="py-2 px-2 text-right text-zinc-500">${spec.unitCost}</td>
+          <td class="py-2 px-3 text-right font-bold text-zinc-900">$${spec.portionCost.toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('recipeModal').classList.remove('hidden');
+    }
+    function closeRecipeModal() {
+      document.getElementById('recipeModal').classList.add('hidden');
+    }
+
+    function addMockInvoice() {
+      const invNo = 'INV-' + Math.floor(10000 + Math.random() * 90000);
+      APP_STATE.invoices.push({
+        supplier: 'Artisanal Roasters & Teas',
+        invoiceNo: invNo,
+        category: 'Ichimlik',
+        items: 'Yirgacheffe beans, Kyoto Matcha',
+        spend: 96.00,
+        status: 'Verified'
+      });
+      renderInvoices();
+      alert("Yangi yuk xati kiritildi. Xarid xarajatlari va qoldiqlar yangilandi!");
+    }
+
+    function downloadCSVReport() {
+      let csv = "Item,Category,Sold,Price,PortionCost,Waste,TotalRevenue\n";
+      APP_STATE.menuItems.forEach(i => {
+        csv += `"${i.name}","${i.category}",${i.sold},${i.price},${i.cost},${i.waste},${(i.sold * i.price).toFixed(2)}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FNB_Shift_Report_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+    }
+
+    function saveOutletSettings() {
+      const name = document.getElementById('settingOutletName').value;
+      const fc = document.getElementById('settingFoodCostTarget').value;
+      const curr = document.getElementById('settingCurrency').value;
+      APP_STATE.currency = curr;
+      APP_STATE.targetFoodCost = parseFloat(fc) || 24.5;
+      document.getElementById('headerCurrentOutlet').innerText = name.split('—')[0].trim();
+      alert("Filial sozlamalari saqlandi.");
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      setLanguage(APP_STATE.currentLang);
+
+      document.getElementById('outletSelectDesktop')?.addEventListener('change', (e) => {
+        const text = e.target.options[e.target.selectedIndex].text;
+        document.getElementById('headerCurrentOutlet').innerText = text.split('—')[0].trim();
+      });
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(registrations => {
+          for (let r of registrations) r.unregister();
+        });
+        if ('caches' in window) {
+          caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
+        }
+      }
+    });
+  </script>
+</body>
+</html>
