@@ -1,0 +1,26 @@
+{
+  "name": "fnb-control-app",
+  "version": "3.0.0",
+  "description": "Time Saver F&B Control — The Restaurant Owner's Financial Shield & Profit Protector",
+  "main": "index.html",
+  "scripts": {
+    "start": "powershell -ExecutionPolicy Bypass -File server.ps1",
+    "serve": "npx serve ."
+  },
+  "keywords": [
+    "restaurant",
+    "pos",
+    "food-cost",
+    "fnb",
+    "margin-protection",
+    "profit-control",
+    "pwa",
+    "hospitality"
+  ],
+  "author": "Time Saver F&B",
+  "license": "MIT",
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}
